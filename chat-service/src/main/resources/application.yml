@@ -1,0 +1,42 @@
+server:
+  port: ${PORT:${SERVER_PORT:8080}}
+
+spring:
+  application:
+    name: chat-service
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
+  profiles:
+    active: @spring.profiles.active@
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+    validate-on-migrate: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    root: INFO
+    web: INFO
+
+jwt:
+  expiryMinutes: ${JWT_EXPIRY_MINUTES:60}
+  expiryDay: ${JWT_EXPIRY_DAYS:14}
+  accessKey: ${JWT_ACCESS_KEY:sK/Lkxxd4RHYYm/6O1odrFYHejeBIFzBXKH6XrFovY4=}
+  refreshKey: ${JWT_REFRESH_KEY:Mdacrs7e8oDoSUW+CUVPSaoBdkcqnoqQN6plBD+4mbU=}
+
+storage:
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
+    folder: ${CLOUDINARY_FOLDER:chatpulse}
