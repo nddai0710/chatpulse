@@ -33,7 +33,7 @@ public class UploadController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.CREATED.value())
-                .message("File uploaded successfully")
+                .message("Tải tệp lên thành công")
                 .data(response)
                 .build();
     }

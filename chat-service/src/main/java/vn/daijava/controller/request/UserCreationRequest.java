@@ -17,23 +17,24 @@ import java.util.Date;
 @ToString
 public class UserCreationRequest implements Serializable {
 
-    @NotBlank(message = "firstName must be not blank")
+    @NotBlank(message = "Vui lòng nhập tên")
     private String firstName;
 
-    @NotBlank(message = "lastName must be not blank")
+    @NotBlank(message = "Vui lòng nhập họ")
     private String lastName;
 
     private Gender gender;
 
     private Date birthday;
 
-    @NotBlank(message = "username must be not blank")
+    @NotBlank(message = "Vui lòng nhập tên đăng nhập")
     private String username;
 
-    @NotBlank(message = "password must be not blank")
+    @NotBlank(message = "Vui lòng nhập mật khẩu")
     private String password;
 
-    @Email(message = "Email invalid")
+    @NotBlank(message = "Vui lòng nhập địa chỉ email thật")
+    @Email(message = "Định dạng email không hợp lệ")
     private String email;
 
     private String phone;

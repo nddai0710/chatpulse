@@ -27,15 +27,38 @@ public class AuthenticationController {
     private final AuthenticationService authenticationService;
     private final UserService userService;
 
-    @Operation(summary = "Sign up", description = "Public user registration endpoint")
+    @Operation(summary = "Sign up", description = "Public user registration endpoint with email verification")
     @PostMapping("/sign-up")
     public ApiResponse signUp(@RequestBody @Valid UserCreationRequest request) {
         log.info("Public registration request received for username: {}", request.getUsername());
-        long userId = userService.save(request);
         return ApiResponse.builder()
                 .status(HttpStatus.CREATED.value())
-                .message("User registered successfully")
-                .data(userId)
+                .message("Mã xác thực đã được gửi tới email của bạn. Vui lòng kiểm tra hộp thư để kích hoạt tài khoản.")
+                .data(userService.registerWithEmailVerification(request))
+                .build();
+    }
+
+    @Operation(summary = "Verify email", description = "Verify email OTP code and activate user account")
+    @PostMapping("/verify-email")
+    public ApiResponse verifyEmail(@RequestBody @Valid vn.daijava.controller.request.VerifyEmailRequest request) {
+        log.info("Email verification request received for email: {}", request.getEmail());
+        userService.verifyEmail(request);
+        return ApiResponse.builder()
+                .status(HttpStatus.OK.value())
+                .message("Xác thực email thành công! Bạn có thể đăng nhập ngay bây giờ.")
+                .data(true)
+                .build();
+    }
+
+    @Operation(summary = "Resend verification code", description = "Resend 6-digit email verification OTP")
+    @PostMapping("/resend-verification")
+    public ApiResponse resendVerification(@RequestBody @Valid vn.daijava.controller.request.ResendVerificationRequest request) {
+        log.info("Resend verification request received for email: {}", request.getEmail());
+        userService.resendVerificationCode(request);
+        return ApiResponse.builder()
+                .status(HttpStatus.OK.value())
+                .message("Đã gửi lại mã xác thực tới email của bạn.")
+                .data(true)
                 .build();
     }
 

@@ -49,22 +49,30 @@ public class GlobalException {
         errorResponse.setPath(request.getDescription(false).replace("uri=", ""));
 
         String message = e.getMessage();
-        if (e instanceof MethodArgumentNotValidException) {
-            int start = message.lastIndexOf("[") + 1;
-            int end = message.lastIndexOf("]") - 1;
-            if (start > 0 && end > start) {
-                message = message.substring(start, end);
+        if (e instanceof MethodArgumentNotValidException manve) {
+            String fieldMessage = manve.getBindingResult().getFieldErrors().stream()
+                    .findFirst()
+                    .map(err -> err.getDefaultMessage())
+                    .orElse(null);
+            if (fieldMessage != null && !fieldMessage.isBlank()) {
+                message = fieldMessage;
+            } else {
+                int start = message.lastIndexOf("[") + 1;
+                int end = message.lastIndexOf("]") - 1;
+                if (start > 0 && end > start) {
+                    message = message.substring(start, end);
+                }
             }
-            errorResponse.setError("Invalid Payload");
+            errorResponse.setError("Dữ liệu không hợp lệ");
             errorResponse.setMessage(message);
         } else if (e instanceof MissingServletRequestParameterException) {
-            errorResponse.setError("Invalid Parameter");
-            errorResponse.setMessage(message);
+            errorResponse.setError("Thiếu tham số bắt buộc");
+            errorResponse.setMessage("Thiếu tham số yêu cầu: " + message);
         } else if (e instanceof ConstraintViolationException) {
-            errorResponse.setError("Invalid Parameter");
+            errorResponse.setError("Tham số không hợp lệ");
             errorResponse.setMessage(message.substring(message.indexOf(" ") + 1));
         } else {
-            errorResponse.setError("Invalid Data");
+            errorResponse.setError("Dữ liệu không hợp lệ");
             errorResponse.setMessage(message);
         }
 
@@ -95,7 +103,7 @@ public class GlobalException {
         errorResponse.setPath(request.getDescription(false).replace("uri=", ""));
         errorResponse.setStatus(UNAUTHORIZED.value());
         errorResponse.setError(UNAUTHORIZED.getReasonPhrase());
-        errorResponse.setMessage("Username or password is incorrect");
+        errorResponse.setMessage("Tên đăng nhập hoặc mật khẩu không đúng");
         return errorResponse;
     }
 

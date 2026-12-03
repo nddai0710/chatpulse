@@ -33,6 +33,18 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      - key: EMAIL_PROVIDER
+        value: auto # auto | brevo | resend
+      - key: EMAIL_FROM_ADDRESS
+        sync: false # Verified sender email on Brevo or Resend
+      - key: EMAIL_FROM_NAME
+        value: ChatPulse
+      - key: BREVO_API_KEY
+        sync: false # Recommended for free OTP delivery via HTTPS API
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_CHECK_MX
+        value: true
       - key: SWAGGER_ENABLED
         value: true
     healthCheckPath: /actuator/health

@@ -128,7 +128,7 @@ class MessageServiceTest {
         AccessDeniedException ex = assertThrows(AccessDeniedException.class,
                 () -> messageService.editMessage(2L, 100L, request));
 
-        assertTrue(ex.getMessage().contains("You can only edit your own messages"));
+        assertTrue(ex.getMessage().contains("Bạn chỉ có thể chỉnh sửa tin nhắn của chính mình"));
         verify(messageRepository, never()).save(any());
     }
 
@@ -172,7 +172,7 @@ class MessageServiceTest {
         AccessDeniedException ex = assertThrows(AccessDeniedException.class,
                 () -> messageService.togglePinMessage(2L, 100L));
 
-        assertTrue(ex.getMessage().contains("Only OWNER or ADMIN can pin messages in a group"));
+        assertTrue(ex.getMessage().contains("Chỉ trưởng nhóm hoặc quản trị viên mới có thể ghim tin nhắn"));
         verify(messageRepository, never()).save(any());
     }
 }

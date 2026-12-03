@@ -43,7 +43,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("message list")
+                .message("Danh sách tin nhắn")
                 .data(messageService.findMessagesByConversation(currentUser.getId(), conversationId, page, size))
                 .build();
     }
@@ -59,7 +59,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.CREATED.value())
-                .message("message sent successful")
+                .message("Đã gửi tin nhắn")
                 .data(messageService.save(currentUser.getId(), request))
                 .build();
     }
@@ -76,7 +76,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.ACCEPTED.value())
-                .message("message updated successfully")
+                .message("Đã chỉnh sửa tin nhắn")
                 .data(messageService.editMessage(currentUser.getId(), messageId, request))
                 .build();
     }
@@ -93,7 +93,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.RESET_CONTENT.value())
-                .message("message deleted successfully")
+                .message("Đã xóa tin nhắn")
                 .build();
     }
 
@@ -109,7 +109,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("messages marked as read successfully")
+                .message("Đã đánh dấu đã đọc")
                 .build();
     }
 
@@ -127,7 +127,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("messages search results")
+                .message("Kết quả tìm kiếm tin nhắn")
                 .data(messageService.searchMessages(currentUser.getId(), conversationId, keyword, page, size))
                 .build();
     }
@@ -144,7 +144,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("reaction updated successfully")
+                .message("Đã cập nhật cảm xúc")
                 .data(messageService.reactMessage(currentUser.getId(), messageId, request.getEmoji()))
                 .build();
     }
@@ -160,7 +160,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.ACCEPTED.value())
-                .message("Message pin status updated successfully")
+                .message("Đã cập nhật trạng thái ghim")
                 .data(messageService.togglePinMessage(currentUser.getId(), messageId))
                 .build();
     }
@@ -176,7 +176,7 @@ public class MessageController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("pinned messages")
+                .message("Tin nhắn đã ghim")
                 .data(messageService.findPinnedMessages(currentUser.getId(), conversationId))
                 .build();
     }

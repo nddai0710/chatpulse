@@ -66,4 +66,15 @@ class FlywayMigrationSqlTest {
         assertTrue(v3.contains("INSERT INTO tbl_user"));
         assertTrue(v3.contains("INSERT INTO tbl_conversation"));
     }
+
+    @Test
+    @DisplayName("Should include email verification columns and active backfill in V4 migration")
+    void testV4EmailVerificationMigration() throws IOException {
+        String v4 = readMigration("V4__add_email_verification.sql");
+
+        assertTrue(v4.contains("email_verified"));
+        assertTrue(v4.contains("verification_code"));
+        assertTrue(v4.contains("verification_code_expires_at"));
+        assertTrue(v4.contains("UPDATE tbl_user"));
+    }
 }

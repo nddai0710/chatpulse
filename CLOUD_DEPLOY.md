@@ -113,6 +113,10 @@ git push -u origin main
 | `CLOUDINARY_CLOUD_NAME` *(Tùy chọn)* | Cloud Name từ Cloudinary (để lưu ảnh/file vĩnh viễn) |
 | `CLOUDINARY_API_KEY` *(Tùy chọn)* | API Key từ Cloudinary |
 | `CLOUDINARY_API_SECRET` *(Tùy chọn)* | API Secret từ Cloudinary |
+| `BREVO_API_KEY` *(Khuyên dùng)* | API Key miễn phí từ Brevo để gửi OTP xác thực email thật |
+| `EMAIL_FROM_ADDRESS` *(Khuyên dùng)* | Email người gửi đã xác minh trên Brevo / Resend |
+| `EMAIL_PROVIDER` *(Tùy chọn)* | `auto` (mặc định), `brevo` hoặc `resend` |
+| `EMAIL_CHECK_MX` *(Tùy chọn)* | `true` (mặc định kiểm tra tên miền email có MX thật) |
 | `SWAGGER_ENABLED` | `true` |
 
 > **Lưu ý về lưu trữ ảnh/file đính kèm**: Trên gói Free của Render, thư mục ổ đĩa cục bộ (`uploads/`) sẽ bị xóa khi server khởi động lại. Nếu bạn điền 3 biến `CLOUDINARY_*` từ tài khoản miễn phí **[Cloudinary.com](https://cloudinary.com)**, ChatPulse sẽ tự động upload ảnh/file lên Cloudinary vĩnh viễn (nếu để trống sẽ tự fallback lưu cục bộ).

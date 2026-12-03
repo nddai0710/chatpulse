@@ -33,7 +33,7 @@ function setReplyTarget(messageId, senderName, content) {
 
   if (bar && senderEl && textEl) {
     senderEl.textContent = senderName;
-    textEl.textContent = content || '[Attachment]';
+    textEl.textContent = content || '[Tệp đính kèm]';
     bar.style.display = 'flex';
   }
   textarea?.focus();
@@ -125,14 +125,14 @@ function updateThemeIcon(theme) {
         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
       </svg>
     `;
-    btn.setAttribute('title', 'Switch to Light Mode');
+    btn.setAttribute('title', 'Chuyển sang chế độ sáng');
   } else {
     btn.innerHTML = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
       </svg>
     `;
-    btn.setAttribute('title', 'Switch to Dark Mode');
+    btn.setAttribute('title', 'Chuyển sang chế độ tối');
   }
 }
 
@@ -163,7 +163,7 @@ function initAuthEvents() {
 
   document.getElementById('auth-backend-info')?.addEventListener('click', () => {
     const current = localStorage.getItem('chatpulse_backend_url') || CONFIG.API_BASE_URL;
-    const input = prompt('Enter Cloud Backend API URL (e.g. https://chatpulse-api.onrender.com):', current);
+    const input = prompt('Nhập địa chỉ Backend API (ví dụ: https://chatpulse-api-dddm.onrender.com):', current);
     if (input !== null) {
       const clean = input.trim().replace(/\/+$/, '');
       if (clean) {
@@ -186,24 +186,45 @@ function initAuthEvents() {
     });
   });
 
-  // Switcher Tabs between Sign In and Sign Up
+  // Switcher Tabs between Sign In, Sign Up, and Email OTP Verify
   const tabLogin = document.getElementById('tab-auth-login');
   const tabSignup = document.getElementById('tab-auth-signup');
   const loginForm = document.getElementById('auth-form');
   const signupForm = document.getElementById('signup-form');
+  const verifyForm = document.getElementById('verify-email-form');
+  const verifyEmailInput = document.getElementById('verify-email-input');
+  const verifyOtpInput = document.getElementById('verify-otp-input');
+  let pendingRegisteredUsername = '';
 
-  tabLogin?.addEventListener('click', () => {
-    tabLogin.classList.add('active');
-    tabSignup.classList.remove('active');
-    loginForm.style.display = 'flex';
-    signupForm.style.display = 'none';
+  function showAuthForm(mode) {
+    if (!loginForm || !signupForm || !verifyForm) return;
+    tabLogin?.classList.toggle('active', mode === 'login');
+    tabSignup?.classList.toggle('active', mode === 'signup');
+    loginForm.style.display = mode === 'login' ? 'flex' : 'none';
+    signupForm.style.display = mode === 'signup' ? 'flex' : 'none';
+    verifyForm.style.display = mode === 'verify' ? 'flex' : 'none';
+  }
+
+  function openVerifyEmailFlow(email = '') {
+    showAuthForm('verify');
+    if (verifyEmailInput && email) {
+      verifyEmailInput.value = email;
+    }
+    if (verifyOtpInput) {
+      verifyOtpInput.value = '';
+      verifyOtpInput.focus();
+    }
+  }
+
+  tabLogin?.addEventListener('click', () => showAuthForm('login'));
+  tabSignup?.addEventListener('click', () => showAuthForm('signup'));
+
+  document.getElementById('open-verify-email-link')?.addEventListener('click', () => {
+    openVerifyEmailFlow(verifyEmailInput?.value || '');
   });
 
-  tabSignup?.addEventListener('click', () => {
-    tabSignup.classList.add('active');
-    tabLogin.classList.remove('active');
-    signupForm.style.display = 'flex';
-    loginForm.style.display = 'none';
+  document.getElementById('back-to-login-btn')?.addEventListener('click', () => {
+    showAuthForm('login');
   });
 
   // Standard Login Form
@@ -216,7 +237,7 @@ function initAuthEvents() {
     await executeLogin(username, password);
   });
 
-  // Sign Up Form Submit
+  // Sign Up Form Submit (Real Email + OTP Verification)
   signupForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const firstName = document.getElementById('signup-firstname').value.trim();
@@ -231,13 +252,66 @@ function initAuthEvents() {
     if (submitBtn) submitBtn.disabled = true;
 
     try {
-      await api.signUp({ firstName, lastName, username, email, phone, password, gender });
-      showToast('Account registered successfully! Logging in...', 'success');
-      await executeLogin(username, password);
+      const res = await api.signUp({ firstName, lastName, username, email, phone, password, gender });
+      pendingRegisteredUsername = res?.data?.username || username;
+      const targetEmail = res?.data?.email || email;
+      showToast(res?.message || 'Mã xác thực OTP đã được gửi tới email của bạn.', 'success');
+      openVerifyEmailFlow(targetEmail);
     } catch (err) {
-      showToast(err.message || 'Registration failed', 'error');
+      showToast(err.message || 'Đăng ký thất bại', 'error');
     } finally {
       if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  // Verify Email OTP Form Submit
+  verifyForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = verifyEmailInput?.value.trim();
+    const code = verifyOtpInput?.value.trim();
+    if (!email || !code) return;
+
+    const submitBtn = document.getElementById('verify-submit-btn');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const res = await api.verifyEmail(email, code);
+      showToast(res?.message || 'Xác thực email thành công! Bạn có thể đăng nhập ngay.', 'success');
+      showAuthForm('login');
+      const authUserInput = document.getElementById('auth-username');
+      const authPassInput = document.getElementById('auth-password');
+      if (authUserInput && pendingRegisteredUsername) {
+        authUserInput.value = pendingRegisteredUsername;
+      }
+      if (authPassInput) {
+        authPassInput.value = '';
+        authPassInput.focus();
+      }
+    } catch (err) {
+      showToast(err.message || 'Xác thực email thất bại', 'error');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  // Resend Verification OTP
+  document.getElementById('resend-otp-btn')?.addEventListener('click', async () => {
+    const email = verifyEmailInput?.value.trim();
+    if (!email) {
+      showToast('Vui lòng nhập email trước khi gửi lại mã OTP', 'error');
+      verifyEmailInput?.focus();
+      return;
+    }
+
+    const resendBtn = document.getElementById('resend-otp-btn');
+    if (resendBtn) resendBtn.disabled = true;
+    try {
+      const res = await api.resendVerification(email);
+      showToast(res?.message || 'Đã gửi lại mã OTP tới email của bạn.', 'info');
+    } catch (err) {
+      showToast(err.message || 'Không thể gửi lại mã OTP', 'error');
+    } finally {
+      if (resendBtn) resendBtn.disabled = false;
     }
   });
 
@@ -248,7 +322,7 @@ function initAuthEvents() {
     state.setCurrentUser(null, null);
     state.setActiveConversation(null);
     state.setMessages([]);
-    showToast('Logged out successfully', 'info');
+    showToast('Đã đăng xuất', 'info');
     showAuthOverlay(true);
   });
 
@@ -268,7 +342,7 @@ function initAuthEvents() {
     state.setCurrentUser(null, null);
     state.setActiveConversation(null);
     state.setMessages([]);
-    showToast('Session expired. Please sign in again.', 'error');
+    showToast('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 'error');
     showAuthOverlay(true);
   });
 }
@@ -314,11 +388,11 @@ async function executeLogin(username, password, fallbackUser = null) {
     state.setCurrentUser(user, res.token);
     state.setDemoMode(res.isDemo);
 
-    showToast(`Welcome back, ${user.fullName || user.username}!`, 'success');
+    showToast(`Chào mừng trở lại, ${user.fullName || user.username}!`, 'success');
     showAuthOverlay(false);
     await bootApp();
   } catch (err) {
-    showToast(err.message || 'Login failed', 'error');
+    showToast(err.message || 'Đăng nhập thất bại', 'error');
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -456,11 +530,14 @@ function initNavigationEvents() {
 
     if (nameEl) nameEl.textContent = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username;
     if (userEl) userEl.textContent = `@${user.username}`;
-    if (roleEl) roleEl.textContent = user.role || user.userType || 'User';
-    if (emailEl) emailEl.textContent = user.email || 'N/A';
-    if (phoneEl) phoneEl.textContent = user.phone || 'N/A';
-    if (genderEl) genderEl.textContent = user.gender || 'OTHER';
-    if (statusEl) statusEl.textContent = user.status || 'ACTIVE';
+    if (roleEl) roleEl.textContent = user.role || user.userType || 'Thành viên';
+    if (emailEl) emailEl.textContent = user.email || 'Chưa cập nhật';
+    if (phoneEl) phoneEl.textContent = user.phone || 'Chưa cập nhật';
+    if (genderEl) {
+      const genderLabel = user.gender === 'MALE' ? 'Nam' : user.gender === 'FEMALE' ? 'Nữ' : 'Khác';
+      genderEl.textContent = genderLabel;
+    }
+    if (statusEl) statusEl.textContent = (!user.status || user.status === 'ACTIVE') ? 'Đang hoạt động' : user.status;
 
     if (avatarEl) {
       const initials = (user.firstName || user.username || 'U')[0].toUpperCase();
@@ -627,7 +704,7 @@ function initChatInputEvents() {
     const loaderBtn = document.getElementById('load-older-messages-btn');
     if (loaderBtn) {
       loaderBtn.disabled = true;
-      loaderBtn.textContent = 'Loading...';
+      loaderBtn.textContent = 'Đang tải...';
     }
 
     try {
@@ -688,9 +765,9 @@ function initChatInputEvents() {
         );
         renderPinnedBar(0);
         renderDrawer(state.getActiveConversation());
-        showToast(res.isPinned ? 'Message pinned!' : 'Message unpinned!', 'success');
+        showToast(res.isPinned ? 'Đã ghim tin nhắn' : 'Đã bỏ ghim tin nhắn', 'success');
       } catch (err) {
-        showToast(err.message || 'Failed to toggle pin message', 'error');
+        showToast(err.message || 'Không thể cập nhật trạng thái ghim', 'error');
       }
       return;
     }
@@ -705,7 +782,7 @@ function initChatInputEvents() {
         targetRow.classList.add('highlight-pulse');
         setTimeout(() => targetRow.classList.remove('highlight-pulse'), 1800);
       } else {
-        showToast('Quoted message not found in current view', 'info');
+        showToast('Tin nhắn được trả lời không nằm trong khung hiện tại', 'info');
       }
       return;
     }
@@ -732,13 +809,13 @@ function initChatInputEvents() {
     const delBtn = e.target.closest('.msg-action-btn.delete');
     if (delBtn) {
       const msgId = Number(delBtn.getAttribute('data-del-id'));
-      if (confirm('Are you sure you want to delete this message?')) {
+      if (confirm('Bạn có chắc muốn xóa tin nhắn này không?')) {
         try {
           await api.deleteMessage(msgId);
           state.setMessages(state.messages.filter(m => m.id !== msgId));
-          showToast('Message deleted', 'info');
+          showToast('Đã xóa tin nhắn', 'info');
         } catch (err) {
-          showToast(err.message || 'Could not delete message', 'error');
+          showToast(err.message || 'Không thể xóa tin nhắn', 'error');
         }
       }
     }
@@ -766,7 +843,7 @@ function initChatInputEvents() {
 
   searchToggleBtn?.addEventListener('click', () => {
     if (!state.activeConversationId) {
-      showToast('Select a conversation first', 'info');
+      showToast('Hãy chọn một cuộc trò chuyện trước', 'info');
       return;
     }
     const isVisible = searchBar.style.display !== 'none';
@@ -810,7 +887,7 @@ function initChatInputEvents() {
 
   attachBtn?.addEventListener('click', () => {
     if (!state.activeConversationId) {
-      showToast('Please select a conversation first', 'info');
+      showToast('Hãy chọn một cuộc trò chuyện trước', 'info');
       return;
     }
     fileInput?.click();
@@ -821,7 +898,7 @@ function initChatInputEvents() {
     if (!file || !state.activeConversationId) return;
     fileInput.value = '';
 
-    showToast('Uploading file...', 'info');
+    showToast('Đang tải tệp lên...', 'info');
     try {
       const uploadRes = await api.uploadFile(file);
       if (uploadRes && uploadRes.fileUrl) {
@@ -839,10 +916,10 @@ function initChatInputEvents() {
           });
           state.addMessage(savedMsg);
         }
-        showToast('Attachment sent!', 'success');
+        showToast('Đã gửi tệp đính kèm', 'success');
       }
     } catch (err) {
-      showToast(err.message || 'Failed to upload file', 'error');
+      showToast(err.message || 'Không thể tải tệp lên', 'error');
     }
   });
 
@@ -863,7 +940,7 @@ function initChatInputEvents() {
         targetRow.classList.add('highlight-pulse');
         setTimeout(() => targetRow.classList.remove('highlight-pulse'), 1800);
       } else {
-        showToast('Pinned message is not currently loaded in view', 'info');
+        showToast('Tin nhắn ghim không nằm trong khung hiện tại', 'info');
       }
     }
   });
@@ -890,9 +967,9 @@ function initChatInputEvents() {
         state.togglePinMessage(msgId, res.isPinned, res.pinnedAt, res.pinnedBy, res.pinnedByUsername);
         renderPinnedBar(0);
         renderDrawer(state.getActiveConversation());
-        showToast('Message unpinned', 'info');
+        showToast('Đã bỏ ghim tin nhắn', 'info');
       } catch (err) {
-        showToast(err.message || 'Failed to unpin message', 'error');
+        showToast(err.message || 'Không thể bỏ ghim tin nhắn', 'error');
       }
     }
   });
@@ -910,9 +987,9 @@ function initChatInputEvents() {
           state.togglePinMessage(msgId, res.isPinned, res.pinnedAt, res.pinnedBy, res.pinnedByUsername);
           renderPinnedBar(0);
           renderDrawer(state.getActiveConversation());
-          showToast('Message unpinned', 'info');
+          showToast('Đã bỏ ghim tin nhắn', 'info');
         } catch (err) {
-          showToast(err.message || 'Failed to unpin message', 'error');
+          showToast(err.message || 'Không thể bỏ ghim tin nhắn', 'error');
         }
       }
       return;
@@ -928,7 +1005,7 @@ function initChatInputEvents() {
           targetRow.classList.add('highlight-pulse');
           setTimeout(() => targetRow.classList.remove('highlight-pulse'), 1800);
         } else {
-          showToast('Pinned message is not currently loaded in view', 'info');
+          showToast('Tin nhắn ghim không nằm trong khung hiện tại', 'info');
         }
       }
     }
@@ -959,9 +1036,9 @@ async function handleSendMessage() {
     try {
       await api.editMessage(editId, content);
       state.editMessage(editId, content, true);
-      showToast('Message edited!', 'success');
+      showToast('Đã chỉnh sửa tin nhắn', 'success');
     } catch (err) {
-      showToast(err.message || 'Failed to edit message', 'error');
+      showToast(err.message || 'Không thể chỉnh sửa tin nhắn', 'error');
     }
     return;
   }
@@ -1030,7 +1107,7 @@ function initEmojiPicker() {
       body.innerHTML = `
         <div style="text-align: center; padding: 40px 16px; color: var(--color-text-muted); font-size: 13px;">
           <div style="font-size: 28px; margin-bottom: 8px;">🔍</div>
-          <div>No emojis match "<strong>${escapeHtml(query)}</strong>"</div>
+          <div>Không tìm thấy biểu tượng phù hợp với "<strong>${escapeHtml(query)}</strong>"</div>
         </div>
       `;
       return;
@@ -1038,7 +1115,7 @@ function initEmojiPicker() {
 
     body.innerHTML = `
       <div class="emoji-section-header">
-        Search Results (${results.length})
+        Kết quả tìm kiếm (${results.length})
       </div>
       <div class="emoji-grid">
         ${results.map(e => `
@@ -1171,27 +1248,72 @@ function initEmojiPicker() {
    Modals & Action Events
    ========================================================================== */
 function initModalEvents() {
+  const esc = (str) => String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  const selectedNewConvUserIds = new Set();
+  let newConvSearchTimer = null;
+  let addMemberSearchTimer = null;
+
+  async function renderNewConvContacts(keyword = '') {
+    const userContainer = document.getElementById('new-conv-user-list');
+    if (!userContainer) return;
+    userContainer.innerHTML = '<p style="padding:8px; color:var(--color-text-muted); font-size:13px;">Đang tải danh bạ...</p>';
+
+    const users = await api.getUsers(keyword);
+    const otherUsers = users.filter(u => u.username !== state.currentUser?.username);
+
+    if (otherUsers.length === 0) {
+      userContainer.innerHTML = '<p style="padding:10px 8px; color:var(--color-text-muted); font-size:13px; font-style:italic;">Không tìm thấy người dùng phù hợp.</p>';
+      return;
+    }
+
+    userContainer.innerHTML = otherUsers.map(u => {
+      const displayName = u.firstName ? `${u.firstName} ${u.lastName}`.trim() : u.username;
+      const checked = selectedNewConvUserIds.has(Number(u.id)) ? 'checked' : '';
+      return `
+        <div class="user-select-item" data-id="${u.id}">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" class="user-checkbox" value="${u.id}" ${checked} />
+            <div>
+              <div style="font-size:13px; font-weight:500;">${esc(displayName)}</div>
+              ${u.email ? `<div style="font-size:11px; color:var(--color-text-muted);">${esc(u.email)}</div>` : ''}
+            </div>
+          </div>
+          <span style="font-size:11px; color:var(--color-text-muted);">@${esc(u.username)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('new-conv-user-list')?.addEventListener('change', (e) => {
+    const cb = e.target.closest('.user-checkbox');
+    if (!cb) return;
+    const uid = Number(cb.value);
+    if (cb.checked) {
+      selectedNewConvUserIds.add(uid);
+    } else {
+      selectedNewConvUserIds.delete(uid);
+    }
+  });
+
+  document.getElementById('new-conv-user-search')?.addEventListener('input', (e) => {
+    const keyword = e.target.value.trim();
+    clearTimeout(newConvSearchTimer);
+    newConvSearchTimer = setTimeout(() => {
+      renderNewConvContacts(keyword);
+    }, 250);
+  });
+
   // New conversation button
   document.getElementById('new-chat-btn')?.addEventListener('click', async () => {
     const modal = document.getElementById('new-conversation-modal');
     modal.classList.remove('hidden');
-
-    // Populate user selection checklist
-    const userContainer = document.getElementById('new-conv-user-list');
-    userContainer.innerHTML = '<p style="padding:8px; color:var(--color-text-muted);">Loading contacts...</p>';
-
-    const users = await api.getUsers();
-    const otherUsers = users.filter(u => u.username !== state.currentUser?.username);
-
-    userContainer.innerHTML = otherUsers.map(u => `
-      <div class="user-select-item" data-id="${u.id}">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" class="user-checkbox" value="${u.id}" />
-          <span>${u.firstName ? `${u.firstName} ${u.lastName}` : u.username}</span>
-        </div>
-        <span style="font-size:11px; color:var(--color-text-muted);">@${u.username}</span>
-      </div>
-    `).join('');
+    selectedNewConvUserIds.clear();
+    const searchEl = document.getElementById('new-conv-user-search');
+    if (searchEl) {
+      searchEl.value = '';
+      setTimeout(() => searchEl.focus(), 50);
+    }
+    await renderNewConvContacts('');
   });
 
   // Modal close buttons
@@ -1219,17 +1341,16 @@ function initModalEvents() {
     const name = document.getElementById('new-conv-name').value.trim();
     const description = document.getElementById('new-conv-desc')?.value.trim() || null;
     const avatarUrl = document.getElementById('new-conv-avatar')?.value.trim() || null;
-    const selectedCheckboxes = document.querySelectorAll('#new-conv-user-list .user-checkbox:checked');
-    const memberIds = Array.from(selectedCheckboxes).map(cb => Number(cb.value));
+    const memberIds = Array.from(selectedNewConvUserIds);
 
     if (memberIds.length === 0) {
-      showToast('Please select at least one contact', 'error');
+      showToast('Vui lòng chọn ít nhất một người để nhắn tin', 'error');
       return;
     }
 
     try {
       const convId = await api.createConversation({
-        name: type === 'GROUP' ? (name || 'New Group') : (name || 'Direct Chat'),
+        name: type === 'GROUP' ? (name || 'Nhóm mới') : (name || 'Trò chuyện riêng'),
         type,
         memberIds,
         avatarUrl,
@@ -1237,7 +1358,7 @@ function initModalEvents() {
       });
 
       document.getElementById('new-conversation-modal').classList.add('hidden');
-      showToast('Conversation created!', 'success');
+      showToast('Đã tạo cuộc trò chuyện!', 'success');
 
       // Refresh list and select
       const updatedList = await api.getConversations();
@@ -1246,7 +1367,7 @@ function initModalEvents() {
         await selectConversation(convId);
       }
     } catch (err) {
-      showToast(err.message || 'Could not create conversation', 'error');
+      showToast(err.message || 'Không thể tạo cuộc trò chuyện', 'error');
     }
   });
 
@@ -1295,7 +1416,7 @@ function initModalEvents() {
 
     try {
       if (selectedGroupAvatarFile) {
-        showToast('Uploading avatar...', 'info');
+        showToast('Đang tải ảnh đại diện...', 'info');
         const uploadRes = await api.uploadFile(selectedGroupAvatarFile);
         if (uploadRes && uploadRes.fileUrl) {
           avatarUrl = uploadRes.fileUrl;
@@ -1311,7 +1432,7 @@ function initModalEvents() {
       });
 
       document.getElementById('edit-group-modal').classList.add('hidden');
-      showToast('Group updated successfully!', 'success');
+      showToast('Cập nhật nhóm thành công!', 'success');
 
       // Refresh detail
       const updated = await api.getConversationDetail(conv.id);
@@ -1320,8 +1441,48 @@ function initModalEvents() {
         renderDrawer(updated);
       }
     } catch (err) {
-      showToast(err.message || 'Failed to update group', 'error');
+      showToast(err.message || 'Không thể cập nhật thông tin nhóm', 'error');
     }
+  });
+
+  async function renderAddMemberCandidates(keyword = '') {
+    const conv = state.getActiveConversation();
+    const container = document.getElementById('add-member-user-list');
+    if (!conv || !container) return;
+
+    container.innerHTML = '<p style="padding:8px; color:var(--color-text-muted); font-size:13px;">Đang tìm người dùng...</p>';
+    const allUsers = await api.getUsers(keyword);
+    const existingMemberIds = new Set((conv.members || []).map(m => m.userId || m.id));
+    const candidateUsers = allUsers.filter(u => !existingMemberIds.has(u.id));
+
+    if (candidateUsers.length === 0) {
+      container.innerHTML = `<p style="padding:8px; color:var(--color-text-muted); font-size:13px; font-style:italic;">${keyword ? 'Không tìm thấy liên hệ phù hợp.' : 'Tất cả liên hệ hiện có đã tham gia nhóm này.'}</p>`;
+      return;
+    }
+
+    container.innerHTML = candidateUsers.map(u => {
+      const displayName = u.firstName ? `${u.firstName} ${u.lastName}`.trim() : u.username;
+      return `
+        <div class="user-select-item" data-id="${u.id}">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="radio" name="add-member-radio" class="user-radio" value="${u.id}" />
+            <div>
+              <div style="font-size:13px; font-weight:500;">${esc(displayName)}</div>
+              ${u.email ? `<div style="font-size:11px; color:var(--color-text-muted);">${esc(u.email)}</div>` : ''}
+            </div>
+          </div>
+          <span style="font-size:11px; color:var(--color-text-muted);">@${esc(u.username)}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('add-member-user-search')?.addEventListener('input', (e) => {
+    const keyword = e.target.value.trim();
+    clearTimeout(addMemberSearchTimer);
+    addMemberSearchTimer = setTimeout(() => {
+      renderAddMemberCandidates(keyword);
+    }, 250);
   });
 
   // Add Member Modal Trigger
@@ -1332,27 +1493,12 @@ function initModalEvents() {
     const modal = document.getElementById('add-member-modal');
     modal.classList.remove('hidden');
 
-    const container = document.getElementById('add-member-user-list');
-    container.innerHTML = '<p style="padding:8px; color:var(--color-text-muted);">Loading contacts...</p>';
-
-    const allUsers = await api.getUsers();
-    const existingMemberIds = new Set((conv.members || []).map(m => m.userId || m.id));
-    const candidateUsers = allUsers.filter(u => !existingMemberIds.has(u.id));
-
-    if (candidateUsers.length === 0) {
-      container.innerHTML = '<p style="padding:8px; color:var(--color-text-muted); font-style:italic;">All available contacts are already in this group.</p>';
-      return;
+    const searchEl = document.getElementById('add-member-user-search');
+    if (searchEl) {
+      searchEl.value = '';
+      setTimeout(() => searchEl.focus(), 50);
     }
-
-    container.innerHTML = candidateUsers.map(u => `
-      <div class="user-select-item" data-id="${u.id}">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <input type="radio" name="add-member-radio" class="user-radio" value="${u.id}" />
-          <span>${u.firstName ? `${u.firstName} ${u.lastName}` : u.username}</span>
-        </div>
-        <span style="font-size:11px; color:var(--color-text-muted);">@${u.username}</span>
-      </div>
-    `).join('');
+    await renderAddMemberCandidates('');
   });
 
   // Add Member Form Submit
@@ -1363,7 +1509,7 @@ function initModalEvents() {
 
     const selectedRadio = document.querySelector('input[name="add-member-radio"]:checked');
     if (!selectedRadio) {
-      showToast('Please select a contact to add', 'error');
+      showToast('Vui lòng chọn thành viên cần thêm', 'error');
       return;
     }
 
@@ -1371,7 +1517,7 @@ function initModalEvents() {
     try {
       await api.addMember(conv.id, targetUserId);
       document.getElementById('add-member-modal').classList.add('hidden');
-      showToast('Member added to group!', 'success');
+      showToast('Đã thêm thành viên vào nhóm!', 'success');
 
       const updated = await api.getConversationDetail(conv.id);
       if (updated) {
@@ -1379,7 +1525,7 @@ function initModalEvents() {
         renderDrawer(updated);
       }
     } catch (err) {
-      showToast(err.message || 'Failed to add member', 'error');
+      showToast(err.message || 'Không thể thêm thành viên', 'error');
     }
   });
 
@@ -1397,53 +1543,53 @@ function initModalEvents() {
     if (btn.classList.contains('promote-admin')) {
       try {
         await api.changeMemberRole(conv.id, targetUserId, 'ADMIN');
-        showToast(`Promoted @${targetUsername} to Admin`, 'success');
+        showToast(`Đã cấp quyền quản trị cho @${targetUsername}`, 'success');
         const updated = await api.getConversationDetail(conv.id);
         if (updated) {
           state.updateConversation(conv.id, updated);
           renderDrawer(updated);
         }
       } catch (err) {
-        showToast(err.message || 'Failed to change role', 'error');
+        showToast(err.message || 'Không thể thay đổi vai trò', 'error');
       }
     } else if (btn.classList.contains('demote-member')) {
       try {
         await api.changeMemberRole(conv.id, targetUserId, 'MEMBER');
-        showToast(`Demoted @${targetUsername} to Member`, 'info');
+        showToast(`Đã chuyển @${targetUsername} về thành viên`, 'info');
         const updated = await api.getConversationDetail(conv.id);
         if (updated) {
           state.updateConversation(conv.id, updated);
           renderDrawer(updated);
         }
       } catch (err) {
-        showToast(err.message || 'Failed to change role', 'error');
+        showToast(err.message || 'Không thể thay đổi vai trò', 'error');
       }
     } else if (btn.classList.contains('transfer-owner')) {
-      if (confirm(`Transfer Group Ownership to @${targetUsername}? You will become an Admin.`)) {
+      if (confirm(`Chuyển quyền trưởng nhóm cho @${targetUsername}? Bạn sẽ trở thành quản trị viên.`)) {
         try {
           await api.changeMemberRole(conv.id, targetUserId, 'OWNER');
-          showToast(`Transferred ownership to @${targetUsername}`, 'success');
+          showToast(`Đã chuyển quyền trưởng nhóm cho @${targetUsername}`, 'success');
           const updated = await api.getConversationDetail(conv.id);
           if (updated) {
             state.updateConversation(conv.id, updated);
             renderDrawer(updated);
           }
         } catch (err) {
-          showToast(err.message || 'Failed to transfer ownership', 'error');
+          showToast(err.message || 'Không thể chuyển quyền trưởng nhóm', 'error');
         }
       }
     } else if (btn.classList.contains('kick-member')) {
-      if (confirm(`Remove @${targetUsername} from this group?`)) {
+      if (confirm(`Xóa @${targetUsername} khỏi nhóm này?`)) {
         try {
           await api.removeMember(conv.id, targetUserId);
-          showToast(`Removed @${targetUsername} from group`, 'info');
+          showToast(`Đã xóa @${targetUsername} khỏi nhóm`, 'info');
           const updated = await api.getConversationDetail(conv.id);
           if (updated) {
             state.updateConversation(conv.id, updated);
             renderDrawer(updated);
           }
         } catch (err) {
-          showToast(err.message || 'Failed to remove member', 'error');
+          showToast(err.message || 'Không thể xóa thành viên', 'error');
         }
       }
     }
@@ -1470,13 +1616,13 @@ function initModalEvents() {
     );
 
     if (isOwner && otherMembers.length > 0) {
-      warningText.textContent = `You are the OWNER of "${conv.name}". Please assign a new Owner before leaving.`;
+      warningText.textContent = `Bạn đang là trưởng nhóm "${conv.name}". Vui lòng chỉ định trưởng nhóm mới trước khi rời.`;
       ownerSelector.style.display = 'block';
       newOwnerSelect.innerHTML = otherMembers.map(m => `
         <option value="${m.userId}">${m.firstName ? `${m.firstName} ${m.lastName}` : m.username} (@${m.username}) - ${m.role || 'MEMBER'}</option>
       `).join('');
     } else {
-      warningText.textContent = `Are you sure you want to leave "${conv.name}"?`;
+      warningText.textContent = `Bạn có chắc chắn muốn rời khỏi "${conv.name}"?`;
       ownerSelector.style.display = 'none';
     }
 
@@ -1497,7 +1643,7 @@ function initModalEvents() {
     try {
       await api.leaveConversation(conv.id, newOwnerId);
       document.getElementById('leave-group-modal').classList.add('hidden');
-      showToast('You left the group', 'info');
+      showToast('Bạn đã rời khỏi nhóm', 'info');
 
       state.removeConversation(conv.id);
       const remaining = state.conversations;
@@ -1508,7 +1654,7 @@ function initModalEvents() {
         renderActiveChat();
       }
     } catch (err) {
-      showToast(err.message || 'Failed to leave group', 'error');
+      showToast(err.message || 'Không thể rời nhóm', 'error');
     }
   });
 }
@@ -1516,24 +1662,54 @@ function initModalEvents() {
 /* ==========================================================================
    WebSocket Status & Presence Listeners
    ========================================================================== */
+function subscribeToUserConversations() {
+  const username = state.currentUser?.username;
+  if (!username || !wsManager.isConnected) return;
+
+  wsManager.subscribe(`/topic/user/${username}/conversations`, async (event) => {
+    if (!event) return;
+    if (event.type === 'CONVERSATION_CREATED' && event.conversation) {
+      const existed = state.conversations.some(c => Number(c.id) === Number(event.conversation.id));
+      state.upsertConversation(event.conversation);
+      if (!existed && event.conversation.createdBy && state.currentUser?.id !== event.conversation.createdBy) {
+        showToast(`Cuộc trò chuyện mới: ${event.conversation.name || 'Tin nhắn mới'}`, 'info');
+      }
+      return;
+    }
+    if (event.type === 'NEW_MESSAGE_PREVIEW') {
+      const applied = state.applyConversationPreview(event);
+      if (!applied) {
+        const updatedList = await api.getConversations();
+        if (Array.isArray(updatedList)) {
+          state.setConversations(updatedList);
+        }
+      }
+    }
+  });
+}
+
 function initWebSocketEvents() {
   const chip = document.getElementById('ws-status-chip');
   const label = document.getElementById('ws-status-label');
 
   wsManager.on('status', (status) => {
+    if (status === 'connected') {
+      subscribeToUserConversations();
+    }
+
     if (!chip || !label) return;
 
     if (status === 'connected') {
       chip.className = 'ws-status-chip';
-      label.textContent = 'Live';
-      chip.setAttribute('title', 'Connected');
+      label.textContent = 'Trực tuyến';
+      chip.setAttribute('title', 'Đã kết nối thời gian thực');
     } else if (status === 'connecting') {
       chip.className = 'ws-status-chip';
-      label.textContent = 'Connecting...';
+      label.textContent = 'Đang kết nối...';
     } else {
       chip.className = 'ws-status-chip disconnected';
-      label.textContent = 'Offline';
-      chip.setAttribute('title', 'Running offline in demo mode');
+      label.textContent = 'Ngoại tuyến';
+      chip.setAttribute('title', 'Đang chạy ở chế độ ngoại tuyến');
     }
   });
 

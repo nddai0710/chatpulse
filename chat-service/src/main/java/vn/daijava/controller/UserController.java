@@ -38,7 +38,7 @@ public class UserController {
         UserResponse user = userService.findByUsername(userDetails.getUsername());
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("current user profile")
+                .message("Thông tin cá nhân")
                 .data(user)
                 .build();
     }
@@ -49,7 +49,7 @@ public class UserController {
         log.info("Get online users request");
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("online users")
+                .message("Người dùng đang trực tuyến")
                 .data(onlineStatusService.getOnlineUsers())
                 .build();
     }
@@ -63,8 +63,8 @@ public class UserController {
         log.info("Search users with keyword: {}", keyword);
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("user search results")
-                .data(userService.findAll(keyword, null, page, size))
+                .message("Kết quả tìm kiếm người dùng")
+                .data(userService.searchActiveUsers(keyword, page, size))
                 .build();
     }
 
@@ -81,7 +81,7 @@ public class UserController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("user list")
+                .message("Danh sách người dùng")
                 .data(userService.findAll(keyword, sort, page, size))
                 .build();
     }
@@ -94,7 +94,7 @@ public class UserController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("user")
+                .message("Chi tiết người dùng")
                 .data(userDetail)
                 .build();
     }
@@ -106,7 +106,7 @@ public class UserController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.CREATED.value())
-                .message("user created successful")
+                .message("Tạo người dùng thành công")
                 .data(userService.save(request))
                 .build();
     }
@@ -119,7 +119,7 @@ public class UserController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.ACCEPTED.value())
-                .message("user updated success")
+                .message("Cập nhật thông tin thành công")
                 .build();
     }
 
@@ -131,7 +131,7 @@ public class UserController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.NO_CONTENT.value())
-                .message("changed password successful")
+                .message("Đổi mật khẩu thành công")
                 .build();
     }
 
@@ -144,7 +144,7 @@ public class UserController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.RESET_CONTENT.value())
-                .message("User deleted successfully")
+                .message("Đã xóa người dùng")
                 .build();
     }
 }

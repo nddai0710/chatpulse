@@ -101,6 +101,9 @@ public class ConversationServiceImpl implements ConversationService {
                 .build();
         conversationMemberRepository.save(ownerMember);
 
+        List<UserEntity> participants = new ArrayList<>();
+        participants.add(creator);
+
         // Add other members
         if (req.getMemberIds() != null) {
             for (Long memberId : req.getMemberIds()) {
@@ -113,8 +116,13 @@ public class ConversationServiceImpl implements ConversationService {
                             .joinedAt(new Date())
                             .build();
                     conversationMemberRepository.save(member);
+                    participants.add(memberUser);
                 }
             }
+        }
+
+        for (UserEntity participant : participants) {
+            pushConversationToUser(saved, participant, "CONVERSATION_CREATED");
         }
 
         return saved.getId();
@@ -167,7 +175,7 @@ public class ConversationServiceImpl implements ConversationService {
         validateAdminOrOwner(conversationId, currentUserId);
 
         if (conversationMemberRepository.existsByConversationIdAndUserId(conversationId, targetUserId)) {
-            throw new InvalidDataException("User is already a member of this conversation");
+            throw new InvalidDataException("Người dùng này đã là thành viên của cuộc trò chuyện");
         }
 
         UserEntity targetUser = getUserEntity(targetUserId);
@@ -179,6 +187,7 @@ public class ConversationServiceImpl implements ConversationService {
                 .build();
 
         conversationMemberRepository.save(newMember);
+        pushConversationToUser(conversation, targetUser, "CONVERSATION_CREATED");
 
         messagingTemplate.convertAndSend("/topic/conversation/" + conversationId, Map.of(
                 "type", "MEMBER_ADDED",
@@ -203,18 +212,18 @@ public class ConversationServiceImpl implements ConversationService {
 
         ConversationMemberEntity currentMember = conversationMemberRepository
                 .findByConversationIdAndUserId(conversationId, currentUserId)
-                .orElseThrow(() -> new AccessDeniedException("You are not a member of this conversation"));
+                .orElseThrow(() -> new AccessDeniedException("Bạn không phải thành viên của cuộc trò chuyện này"));
 
         ConversationMemberEntity targetMember = conversationMemberRepository
                 .findByConversationIdAndUserId(conversationId, targetUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Member not found in conversation"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thành viên trong cuộc trò chuyện"));
 
         if (targetMember.getRole() == MemberRole.OWNER) {
-            throw new AccessDeniedException("Cannot remove the OWNER of the conversation");
+            throw new AccessDeniedException("Không thể xóa trưởng nhóm khỏi cuộc trò chuyện");
         }
 
         if (currentMember.getRole() == MemberRole.ADMIN && targetMember.getRole() == MemberRole.ADMIN) {
-            throw new AccessDeniedException("Admins cannot remove other admins");
+            throw new AccessDeniedException("Quản trị viên không thể xóa quản trị viên khác");
         }
 
         conversationMemberRepository.delete(targetMember);
@@ -234,7 +243,7 @@ public class ConversationServiceImpl implements ConversationService {
         ConversationEntity conversation = getConversationEntity(conversationId);
         ConversationMemberEntity currentMember = conversationMemberRepository
                 .findByConversationIdAndUserId(conversationId, currentUserId)
-                .orElseThrow(() -> new AccessDeniedException("You are not a member of this conversation"));
+                .orElseThrow(() -> new AccessDeniedException("Bạn không phải thành viên của cuộc trò chuyện này"));
 
         List<ConversationMemberEntity> members = conversationMemberRepository.findByConversationId(conversationId);
 
@@ -250,7 +259,7 @@ public class ConversationServiceImpl implements ConversationService {
             if (newOwnerId != null && !newOwnerId.equals(currentUserId)) {
                 successor = conversationMemberRepository
                         .findByConversationIdAndUserId(conversationId, newOwnerId)
-                        .orElseThrow(() -> new InvalidDataException("Designated new owner is not a member of this conversation"));
+                        .orElseThrow(() -> new InvalidDataException("Người được chỉ định làm trưởng nhóm không phải thành viên của cuộc trò chuyện"));
             } else {
                 successor = members.stream()
                         .filter(m -> !m.getUser().getId().equals(currentUserId))
@@ -290,19 +299,19 @@ public class ConversationServiceImpl implements ConversationService {
 
         ConversationMemberEntity currentMember = conversationMemberRepository
                 .findByConversationIdAndUserId(conversationId, currentUserId)
-                .orElseThrow(() -> new AccessDeniedException("You are not a member of this conversation"));
+                .orElseThrow(() -> new AccessDeniedException("Bạn không phải thành viên của cuộc trò chuyện này"));
 
         if (currentMember.getRole() != MemberRole.OWNER) {
-            throw new AccessDeniedException("Only OWNER can change member roles");
+            throw new AccessDeniedException("Chỉ trưởng nhóm mới có quyền thay đổi vai trò thành viên");
         }
 
         if (currentUserId.equals(targetUserId)) {
-            throw new InvalidDataException("Cannot change your own role directly");
+            throw new InvalidDataException("Không thể tự thay đổi vai trò của chính mình");
         }
 
         ConversationMemberEntity targetMember = conversationMemberRepository
                 .findByConversationIdAndUserId(conversationId, targetUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("Member not found in conversation"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thành viên trong cuộc trò chuyện"));
 
         if (role == MemberRole.OWNER) {
             // Transfer ownership: current owner becomes ADMIN, target becomes OWNER
@@ -326,32 +335,43 @@ public class ConversationServiceImpl implements ConversationService {
 
     private ConversationEntity getConversationEntity(Long id) {
         return conversationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Conversation not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cuộc trò chuyện"));
     }
 
     private UserEntity getUserEntity(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng (ID: " + id + ")"));
     }
 
     private void validateAdminOrOwner(Long conversationId, Long userId) {
         ConversationMemberEntity member = conversationMemberRepository
                 .findByConversationIdAndUserId(conversationId, userId)
-                .orElseThrow(() -> new AccessDeniedException("You are not a member of this conversation"));
+                .orElseThrow(() -> new AccessDeniedException("Bạn không phải thành viên của cuộc trò chuyện này"));
 
         if (member.getRole() != MemberRole.OWNER && member.getRole() != MemberRole.ADMIN) {
-            throw new AccessDeniedException("Only OWNER or ADMIN can perform this action");
+            throw new AccessDeniedException("Chỉ trưởng nhóm hoặc quản trị viên mới có thể thực hiện thao tác này");
         }
     }
 
     private void validateOwner(Long conversationId, Long userId) {
         ConversationMemberEntity member = conversationMemberRepository
                 .findByConversationIdAndUserId(conversationId, userId)
-                .orElseThrow(() -> new AccessDeniedException("You are not a member of this conversation"));
+                .orElseThrow(() -> new AccessDeniedException("Bạn không phải thành viên của cuộc trò chuyện này"));
 
         if (member.getRole() != MemberRole.OWNER) {
-            throw new AccessDeniedException("Only OWNER can delete the conversation");
+            throw new AccessDeniedException("Chỉ trưởng nhóm mới có quyền xóa cuộc trò chuyện");
         }
+    }
+
+    private void pushConversationToUser(ConversationEntity conversation, UserEntity targetUser, String eventType) {
+        if (targetUser == null || targetUser.getUsername() == null) {
+            return;
+        }
+        ConversationResponse payload = mapToConversationResponse(conversation, targetUser.getId());
+        Map<String, Object> event = new LinkedHashMap<>();
+        event.put("type", eventType);
+        event.put("conversation", payload);
+        messagingTemplate.convertAndSend("/topic/user/" + targetUser.getUsername() + "/conversations", event);
     }
 
     private ConversationResponse mapToConversationResponse(ConversationEntity entity, Long userId) {
@@ -369,6 +389,23 @@ public class ConversationServiceImpl implements ConversationService {
                         .build())
                 .toList();
 
+        String resolvedName = entity.getName();
+        String resolvedAvatarUrl = entity.getAvatarUrl();
+        if (entity.getType() == ConversationType.PRIVATE && userId != null) {
+            ConversationMemberResponse otherMember = memberResponses.stream()
+                    .filter(m -> m.getUserId() != null && !m.getUserId().equals(userId))
+                    .findFirst()
+                    .orElse(null);
+            if (otherMember != null) {
+                String fullName = ((otherMember.getFirstName() != null ? otherMember.getFirstName() : "")
+                        + " " + (otherMember.getLastName() != null ? otherMember.getLastName() : "")).trim();
+                resolvedName = !fullName.isEmpty() ? fullName : otherMember.getUsername();
+                if (otherMember.getAvatarUrl() != null && !otherMember.getAvatarUrl().isBlank()) {
+                    resolvedAvatarUrl = otherMember.getAvatarUrl();
+                }
+            }
+        }
+
         String lastMessage = null;
         Date lastMessageTime = null;
         Optional<MessageEntity> latestMsg = messageRepository
@@ -385,8 +422,8 @@ public class ConversationServiceImpl implements ConversationService {
 
         return ConversationResponse.builder()
                 .id(entity.getId())
-                .name(entity.getName())
-                .avatarUrl(entity.getAvatarUrl())
+                .name(resolvedName)
+                .avatarUrl(resolvedAvatarUrl)
                 .description(entity.getDescription())
                 .type(entity.getType())
                 .status(entity.getStatus())

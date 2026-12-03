@@ -20,7 +20,11 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
             "or lower(u.email) like :keyword)")
     Page<UserEntity> searchByKeyword(String keyword, Pageable pageable);
 
+    Page<UserEntity> findAllByStatus(vn.daijava.common.UserStatus status, Pageable pageable);
+
     UserEntity findByEmail(String email);
+
+    Optional<UserEntity> findByEmailIgnoreCase(String email);
 
     UserEntity findByUsername(String username);
 

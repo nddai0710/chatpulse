@@ -54,6 +54,7 @@ public class DatabaseInitializer implements CommandLineRunner {
             admin.setGender(Gender.MALE);
             admin.setType(UserType.Admin);
             admin.setStatus(UserStatus.ACTIVE);
+            admin.setEmailVerified(true);
             UserEntity savedAdmin = userRepository.save(admin);
 
             UserHasRole adminHasRole = UserHasRole.builder()
@@ -75,6 +76,7 @@ public class DatabaseInitializer implements CommandLineRunner {
             john.setGender(Gender.MALE);
             john.setType(UserType.User);
             john.setStatus(UserStatus.ACTIVE);
+            john.setEmailVerified(true);
             UserEntity savedJohn = userRepository.save(john);
 
             UserHasRole johnHasRole = UserHasRole.builder()
@@ -96,6 +98,7 @@ public class DatabaseInitializer implements CommandLineRunner {
             jane.setGender(Gender.FEMALE);
             jane.setType(UserType.User);
             jane.setStatus(UserStatus.ACTIVE);
+            jane.setEmailVerified(true);
             UserEntity savedJane = userRepository.save(jane);
 
             UserHasRole janeHasRole = UserHasRole.builder()
