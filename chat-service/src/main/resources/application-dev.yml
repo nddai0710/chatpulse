@@ -1,0 +1,49 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+  devtools:
+    add-properties: true
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${POSTGRES_USERNAME:postgres}
+    password: ${POSTGRES_PASSWORD:dai123}
+    hikari:
+      max-lifetime: 300000      # 5 phut
+      idle-timeout: 60000       # 1 phut
+      validation-timeout: 5000  # 5 giay
+      minimum-idle: 5
+      maximum-pool-size: 20
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+openapi:
+  service:
+    api-docs: chat-service
+    server: http://localhost:${server.port}
+    title: Real-time Chat Service
+    version: 1.0.0
+
+jwt:
+  expiryMinutes: 60
+  expiryDay: 14
+  accessKey: sK/Lkxxd4RHYYm/6O1odrFYHejeBIFzBXKH6XrFovY4=
+  refreshKey: Mdacrs7e8oDoSUW+CUVPSaoBdkcqnoqQN6plBD+4mbU=
