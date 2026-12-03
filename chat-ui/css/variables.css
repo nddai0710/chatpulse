@@ -1,76 +1,73 @@
 /* ==========================================================================
-   ChatPulse Design System Variables (Powered by ui-ux-pro-max)
-   Style: Swiss Minimalism + Modern Glassmorphism
-   Tokens: Primary #2563EB | Presence #059669 | Typography: Plus Jakarta Sans
+   ChatPulse Design Tokens — Sunlit Paper + Coral Vermilion + Matcha
+   Light-first editorial warmth with cozy Espresso dark mode
+   Typography: Bricolage Grotesque (Display) + DM Sans (Body)
    ========================================================================== */
 
 :root {
-  /* Brand Accents */
-  --color-primary: #2563EB;
-  --color-primary-hover: #1D4ED8;
-  --color-primary-active: #1E40AF;
-  --color-primary-subtle: rgba(37, 99, 235, 0.1);
-  --color-primary-glow: rgba(37, 99, 235, 0.25);
+  /* Brand & Youthful Accents */
+  --color-primary: #FF5A36;
+  --color-primary-hover: #E54826;
+  --color-primary-active: #CC3B1C;
+  --color-primary-subtle: rgba(255, 90, 54, 0.11);
   --color-on-primary: #FFFFFF;
 
-  --color-secondary: #6366F1;
-  --color-secondary-subtle: rgba(99, 102, 241, 0.1);
+  --color-secondary: #0D9488;
+  --color-secondary-subtle: rgba(13, 148, 136, 0.1);
   --color-on-secondary: #FFFFFF;
 
-  --color-accent: #059669;
-  --color-accent-subtle: rgba(5, 150, 105, 0.12);
+  --color-accent: #16A34A;
+  --color-accent-subtle: rgba(22, 163, 74, 0.11);
   --color-on-accent: #FFFFFF;
 
   --color-warning: #D97706;
-  --color-warning-subtle: rgba(217, 119, 6, 0.12);
+  --color-warning-subtle: rgba(217, 119, 6, 0.11);
 
   --color-destructive: #DC2626;
   --color-destructive-hover: #B91C1C;
   --color-destructive-subtle: rgba(220, 38, 38, 0.1);
   --color-on-destructive: #FFFFFF;
 
-  /* Surfaces - Light Mode (Default) */
-  --color-bg-app: #F8FAFC;
-  --color-bg-rail: #FFFFFF;
-  --color-bg-sidebar: #F1F5F9;
-  --color-bg-chat: #FFFFFF;
-  --color-bg-drawer: #F8FAFC;
+  /* Surfaces - Sunlit Warm Paper (Default) */
+  --color-bg-app: #FAF7F2;
+  --color-bg-rail: #F5EFE6;
+  --color-bg-sidebar: #F5EFE6;
+  --color-bg-chat: #FFFDF9;
+  --color-bg-drawer: #FAF7F2;
   --color-bg-card: #FFFFFF;
-  --color-bg-card-hover: #F8FAFC;
-  --color-bg-input: #FFFFFF;
-  --color-bg-overlay: rgba(15, 23, 42, 0.45);
+  --color-bg-card-hover: #FAF6F0;
+  --color-bg-elevated: #EFE7DA;
+  --color-bg-hover: #EFE7DA;
+  --color-bg-input: #F5EFE6;
+  --color-bg-overlay: rgba(28, 25, 23, 0.48);
 
-  /* Borders & Dividers */
-  --color-border: #E2E8F0;
-  --color-border-subtle: #EDF2F7;
-  --color-border-focus: #2563EB;
+  /* Borders & Hairlines */
+  --color-border: #E6DDD0;
+  --color-border-subtle: #EFE7DA;
+  --color-border-focus: #FF5A36;
 
-  /* Text & Content */
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #475569;
-  --color-text-muted: #94A3B8;
-  --color-text-subtle: #CBD5E1;
+  /* Warm Charcoal Ink */
+  --color-text-primary: #1C1917;
+  --color-text-secondary: #57534E;
+  --color-text-muted: #78716C;
+  --color-text-subtle: #A8A29E;
 
   /* Chat Bubbles */
-  --bubble-incoming-bg: #F1F5F9;
-  --bubble-incoming-text: #0F172A;
-  --bubble-incoming-border: #E2E8F0;
-  --bubble-outgoing-bg: #2563EB;
+  --bubble-incoming-bg: #F2ECE2;
+  --bubble-incoming-text: #1C1917;
+  --bubble-incoming-border: transparent;
+  --bubble-outgoing-bg: #FF5A36;
   --bubble-outgoing-text: #FFFFFF;
   --bubble-outgoing-border: transparent;
 
   /* Presence Status */
-  --color-status-online: #10B981;
-  --color-status-offline: #94A3B8;
-  --color-status-away: #F59E0B;
-
-  /* Glassmorphism */
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.4);
-  --glass-blur: 16px;
+  --color-status-online: #16A34A;
+  --color-status-offline: #A8A29E;
+  --color-status-away: #D97706;
 
   /* Typography */
-  --font-family-base: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-family-display: 'Bricolage Grotesque', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-base: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-family-mono: 'JetBrains Mono', 'Fira Code', Menlo, monospace;
 
   /* Spacing Scale (4/8pt Rhythm) */
@@ -85,7 +82,7 @@
   --space-4xl: 48px;
 
   /* Border Radii */
-  --radius-xs: 4px;
+  --radius-xs: 5px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -93,64 +90,79 @@
   --radius-2xl: 24px;
   --radius-pill: 9999px;
 
-  /* Elevation Shadows */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
-  --shadow-bubble: 0 2px 8px rgba(15, 23, 42, 0.04);
+  /* Grounded Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-sm: 0 2px 4px rgba(28, 25, 23, 0.05), 0 1px 2px rgba(28, 25, 23, 0.03);
+  --shadow-md: 0 6px 14px rgba(28, 25, 23, 0.06), 0 2px 4px rgba(28, 25, 23, 0.03);
+  --shadow-lg: 0 12px 28px rgba(28, 25, 23, 0.08), 0 4px 10px rgba(28, 25, 23, 0.04);
+  --shadow-xl: 0 20px 40px rgba(28, 25, 23, 0.1), 0 6px 14px rgba(28, 25, 23, 0.04);
+  --shadow-bubble: 0 1px 2px rgba(28, 25, 23, 0.04);
 
   /* Transitions & Animation Easing */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
   --transition-normal: 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-slow: 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ==========================================================================
-   Dark Mode Override
+   Dark Mode Override — Warm Espresso
    ========================================================================== */
 [data-theme="dark"] {
-  /* Surfaces - Dark Midnight OLED */
-  --color-bg-app: #080C14;
-  --color-bg-rail: #0D1322;
-  --color-bg-sidebar: #111827;
-  --color-bg-chat: #0F172A;
-  --color-bg-drawer: #111827;
-  --color-bg-card: #1E293B;
-  --color-bg-card-hover: #243248;
-  --color-bg-input: #1E293B;
-  --color-bg-overlay: rgba(0, 0, 0, 0.75);
+  --color-primary: #FF6B4A;
+  --color-primary-hover: #FF5A36;
+  --color-primary-active: #E54826;
+  --color-primary-subtle: rgba(255, 107, 74, 0.15);
+
+  --color-secondary: #2DD4BF;
+  --color-secondary-subtle: rgba(45, 212, 191, 0.14);
+
+  --color-accent: #22C55E;
+  --color-accent-subtle: rgba(34, 197, 94, 0.14);
+
+  --color-warning: #F59E0B;
+  --color-warning-subtle: rgba(245, 158, 11, 0.15);
+
+  --color-destructive: #F87171;
+  --color-destructive-hover: #EF4444;
+  --color-destructive-subtle: rgba(248, 113, 113, 0.14);
+
+  /* Surfaces - Warm Espresso */
+  --color-bg-app: #141210;
+  --color-bg-rail: #1A1714;
+  --color-bg-sidebar: #1A1714;
+  --color-bg-chat: #151311;
+  --color-bg-drawer: #1A1714;
+  --color-bg-card: #231F1B;
+  --color-bg-card-hover: #2A2520;
+  --color-bg-elevated: #2E2924;
+  --color-bg-hover: #2E2924;
+  --color-bg-input: #231F1B;
+  --color-bg-overlay: rgba(12, 10, 9, 0.72);
 
   /* Borders & Dividers */
-  --color-border: #1F2937;
-  --color-border-subtle: #293548;
-  --color-border-focus: #3B82F6;
+  --color-border: #302B26;
+  --color-border-subtle: #27221E;
+  --color-border-focus: #FF6B4A;
 
-  /* Text & Content */
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
-  --color-text-subtle: #334155;
+  /* Warm Alabaster Ink */
+  --color-text-primary: #F5F0E8;
+  --color-text-secondary: #B8B0A6;
+  --color-text-muted: #8C847A;
+  --color-text-subtle: #57514A;
 
   /* Chat Bubbles */
-  --bubble-incoming-bg: #1E293B;
-  --bubble-incoming-text: #F8FAFC;
-  --bubble-incoming-border: #2E3E56;
-  --bubble-outgoing-bg: #2563EB;
+  --bubble-incoming-bg: #26221E;
+  --bubble-incoming-text: #F5F0E8;
+  --bubble-incoming-border: transparent;
+  --bubble-outgoing-bg: #FF6B4A;
   --bubble-outgoing-text: #FFFFFF;
   --bubble-outgoing-border: transparent;
 
-  /* Glassmorphism */
-  --glass-bg: rgba(17, 24, 39, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.07);
-  --glass-blur: 16px;
-
   /* Dark Mode Shadows */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.6);
-  --shadow-xl: 0 24px 36px rgba(0, 0, 0, 0.7);
-  --shadow-bubble: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 30px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.65);
+  --shadow-bubble: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
