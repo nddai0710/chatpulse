@@ -2,6 +2,8 @@
    ChatPulse Configuration & Mock Data
    ========================================================================== */
 
+const PRODUCTION_BACKEND_URL = 'https://chatpulse-api-dddm.onrender.com';
+
 function resolveBackendUrl() {
   if (typeof window === 'undefined') return 'http://localhost:8080';
 
@@ -25,12 +27,19 @@ function resolveBackendUrl() {
     return window.CHAT_BACKEND_URL.replace(/\/+$/, '');
   }
 
-  // 4. Default: If running on same port as backend (8080) or reverse proxied, use origin or http://hostname:8080
+  // 4. Default: If running on same port as backend (8080), local dev, or Cloud production
   const hostname = window.location.hostname || 'localhost';
   if (window.location.port === '8080') {
     return window.location.origin;
   }
-  return `http://${hostname}:8080`;
+  const isLocalHost = hostname === 'localhost'
+    || hostname === '127.0.0.1'
+    || hostname.startsWith('192.168.')
+    || hostname.startsWith('10.');
+  if (isLocalHost) {
+    return `http://${hostname}:8080`;
+  }
+  return PRODUCTION_BACKEND_URL;
 }
 
 function resolveWsUrl(backendUrl) {
