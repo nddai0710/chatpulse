@@ -193,23 +193,15 @@ function initAuthEvents() {
   const signupForm = document.getElementById('signup-form');
 
   tabLogin?.addEventListener('click', () => {
-    tabLogin.style.fontWeight = '700';
-    tabLogin.style.color = 'var(--color-primary)';
-    tabLogin.style.borderBottom = '2px solid var(--color-primary)';
-    tabSignup.style.fontWeight = '600';
-    tabSignup.style.color = 'var(--color-text-muted)';
-    tabSignup.style.borderBottom = 'none';
+    tabLogin.classList.add('active');
+    tabSignup.classList.remove('active');
     loginForm.style.display = 'flex';
     signupForm.style.display = 'none';
   });
 
   tabSignup?.addEventListener('click', () => {
-    tabSignup.style.fontWeight = '700';
-    tabSignup.style.color = 'var(--color-primary)';
-    tabSignup.style.borderBottom = '2px solid var(--color-primary)';
-    tabLogin.style.fontWeight = '600';
-    tabLogin.style.color = 'var(--color-text-muted)';
-    tabLogin.style.borderBottom = 'none';
+    tabSignup.classList.add('active');
+    tabLogin.classList.remove('active');
     signupForm.style.display = 'flex';
     loginForm.style.display = 'none';
   });
@@ -1534,14 +1526,14 @@ function initWebSocketEvents() {
     if (status === 'connected') {
       chip.className = 'ws-status-chip';
       label.textContent = 'Live';
-      chip.setAttribute('title', 'Connected to Spring Boot WebSocket STOMP Broker');
+      chip.setAttribute('title', 'Connected');
     } else if (status === 'connecting') {
       chip.className = 'ws-status-chip';
       label.textContent = 'Connecting...';
     } else {
       chip.className = 'ws-status-chip disconnected';
-      label.textContent = 'Demo Mode';
-      chip.setAttribute('title', 'WebSocket not reachable. Running with simulated real-time.');
+      label.textContent = 'Offline';
+      chip.setAttribute('title', 'Running offline in demo mode');
     }
   });
 

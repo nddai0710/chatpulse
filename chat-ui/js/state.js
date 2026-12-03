@@ -8,7 +8,7 @@ class StateManager {
   constructor() {
     this.currentUser = JSON.parse(localStorage.getItem(CONFIG.LOCAL_STORAGE_USER_KEY) || 'null');
     this.token = localStorage.getItem(CONFIG.LOCAL_STORAGE_TOKEN_KEY) || null;
-    this.theme = localStorage.getItem(CONFIG.LOCAL_STORAGE_THEME_KEY) || 'dark';
+    this.theme = localStorage.getItem(CONFIG.LOCAL_STORAGE_THEME_KEY) || 'light';
     this.isDemoMode = localStorage.getItem(CONFIG.LOCAL_STORAGE_DEMO_KEY) === 'true';
 
     this.conversations = [];

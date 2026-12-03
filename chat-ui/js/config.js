@@ -69,7 +69,7 @@ export const PRESET_USERS = [
     fullName: 'John Doe',
     role: 'User',
     avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80',
-    color: '#2563EB'
+    color: '#FF5A36'
   },
   {
     username: 'jane_doe',
@@ -79,7 +79,7 @@ export const PRESET_USERS = [
     fullName: 'Jane Doe',
     role: 'User',
     avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80',
-    color: '#8B5CF6'
+    color: '#0D9488'
   },
   {
     username: 'admin',
@@ -89,18 +89,18 @@ export const PRESET_USERS = [
     fullName: 'System Admin',
     role: 'Admin',
     avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=120&q=80',
-    color: '#059669'
+    color: '#D97706'
   }
 ];
 
 export const MOCK_CONVERSATIONS = [
   {
     id: 1,
-    name: 'General Discussion',
+    name: 'Weekend Hangout',
     type: 'GROUP',
     status: 'ACTIVE',
     avatarUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=120&q=80',
-    description: 'Main channel for announcements, updates, and open team conversations.',
+    description: 'Plans, coffee spots, and weekend photos.',
     createdBy: 1,
     createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
     members: [
@@ -108,7 +108,7 @@ export const MOCK_CONVERSATIONS = [
       { id: 2, userId: 2, username: 'john_doe', firstName: 'John', lastName: 'Doe', role: 'ADMIN' },
       { id: 3, userId: 3, username: 'jane_doe', firstName: 'Jane', lastName: 'Doe', role: 'MEMBER' }
     ],
-    lastMessage: 'Welcome to ChatPulse real-time chat service!',
+    lastMessage: 'Count me in for Saturday morning coffee.',
     lastMessageTime: '10:45 AM',
     unreadCount: 2
   },
@@ -125,24 +125,24 @@ export const MOCK_CONVERSATIONS = [
       { id: 2, userId: 2, username: 'john_doe', firstName: 'John', lastName: 'Doe', role: 'OWNER' },
       { id: 3, userId: 3, username: 'jane_doe', firstName: 'Jane', lastName: 'Doe', role: 'MEMBER' }
     ],
-    lastMessage: 'Did you check the new WebSocket latency?',
+    lastMessage: 'Sent over the playlist link!',
     lastMessageTime: 'Yesterday',
     unreadCount: 0
   },
   {
     id: 3,
-    name: 'Product Design & Engineering',
+    name: 'Studio Crew',
     type: 'GROUP',
     status: 'ACTIVE',
     avatarUrl: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=120&q=80',
-    description: 'Collaboration on system architecture, design tokens, and frontend UI/UX.',
+    description: 'Quick feedback, links, and launch prep.',
     createdBy: 2,
     createdAt: new Date(Date.now() - 86400000 * 5).toISOString(),
     members: [
       { id: 2, userId: 2, username: 'john_doe', firstName: 'John', lastName: 'Doe', role: 'OWNER' },
       { id: 1, userId: 1, username: 'admin', firstName: 'System', lastName: 'Admin', role: 'MEMBER' }
     ],
-    lastMessage: 'Design tokens from ui-ux-pro-max are looking sharp.',
+    lastMessage: 'New icons are up and ready to test.',
     lastMessageTime: 'Oct 19',
     unreadCount: 0
   }
@@ -156,7 +156,7 @@ export const MOCK_MESSAGES = {
       senderId: 1,
       senderUsername: 'admin',
       senderFullName: 'System Admin',
-      content: 'Hello everyone! Welcome to the new ChatPulse service.',
+      content: 'Meet at The Workshop around 9:30 AM this Saturday.',
       type: 'TEXT',
       status: 'SENT',
       createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
@@ -171,7 +171,7 @@ export const MOCK_MESSAGES = {
       senderId: 3,
       senderUsername: 'jane_doe',
       senderFullName: 'Jane Doe',
-      content: 'The Spring Boot WebSocket + STOMP integration is working very smoothly!',
+      content: 'Love that spot. Should I bring film for the camera?',
       type: 'TEXT',
       status: 'SENT',
       createdAt: new Date(Date.now() - 3600000).toISOString(),
@@ -186,7 +186,7 @@ export const MOCK_MESSAGES = {
       senderId: 2,
       senderUsername: 'john_doe',
       senderFullName: 'John Doe',
-      content: 'Awesome. The frontend UI follows the ui-ux-pro-max design system perfectly.',
+      content: 'Count me in for Saturday morning coffee.',
       type: 'TEXT',
       status: 'SENT',
       createdAt: new Date(Date.now() - 1800000).toISOString(),
@@ -195,7 +195,7 @@ export const MOCK_MESSAGES = {
         senderId: 3,
         senderUsername: 'jane_doe',
         senderFullName: 'Jane Doe',
-        content: 'The Spring Boot WebSocket + STOMP integration is working very smoothly!',
+        content: 'Love that spot. Should I bring film for the camera?',
         type: 'TEXT'
       }
     }
@@ -207,7 +207,7 @@ export const MOCK_MESSAGES = {
       senderId: 3,
       senderUsername: 'jane_doe',
       senderFullName: 'Jane Doe',
-      content: 'Hey John, do you have a moment to review the WebSocket channels?',
+      content: 'Hey John, do you still have that road trip playlist?',
       type: 'TEXT',
       status: 'SENT',
       createdAt: new Date(Date.now() - 7200000).toISOString()
@@ -218,7 +218,7 @@ export const MOCK_MESSAGES = {
       senderId: 2,
       senderUsername: 'john_doe',
       senderFullName: 'John Doe',
-      content: 'Yes! Subscribed to /topic/conversation/{id} and typing indicators are live.',
+      content: 'Sent over the playlist link!',
       type: 'TEXT',
       status: 'SENT',
       createdAt: new Date(Date.now() - 3600000).toISOString()
@@ -231,7 +231,7 @@ export const MOCK_MESSAGES = {
       senderId: 1,
       senderUsername: 'admin',
       senderFullName: 'System Admin',
-      content: 'Sprint goals are on track. Great job team!',
+      content: 'New icons are up and ready to test.',
       type: 'TEXT',
       status: 'SENT',
       createdAt: new Date(Date.now() - 86400000).toISOString()

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ChatPulse - Modern Real-Time Chat Application built with Swiss Minimalism & Glassmorphism design system" />
-  <title>ChatPulse — Real-Time Messenger</title>
+  <meta name="description" content="ChatPulse — Direct messages and group chats, live." />
+  <title>ChatPulse</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans -->
+  <!-- Google Fonts: Bricolage Grotesque (Display) + DM Sans (Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/variables.css" />
@@ -33,59 +33,59 @@
     <div class="auth-card">
       <div class="auth-header">
         <div class="auth-logo">
-          <!-- Phosphor ChatCircle SVG -->
-          <svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+          <!-- ChatCircle SVG -->
+          <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
             <path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6-1.08l-34.42,11.47,11.47-34.42a8,8,0,0,0-1.08-6A88,88,0,1,1,128,216Z"></path>
           </svg>
         </div>
-        <h1 class="auth-title">Welcome to ChatPulse</h1>
-        <p class="auth-subtitle">Real-time messaging powered by Spring Boot & WebSocket</p>
+        <h1 class="auth-title">ChatPulse</h1>
+        <p class="auth-subtitle">Direct messages and group chats, live.</p>
       </div>
 
       <!-- Quick 1-Click Login for Testing -->
       <div class="quick-login-section">
-        <span class="quick-login-label">Quick Sign-In (Preset Accounts)</span>
+        <span class="quick-login-label">Try a demo account</span>
         <div class="quick-login-grid">
           <div class="quick-user-card" data-username="john_doe" role="button" tabindex="0">
-            <div class="quick-user-avatar" style="background: linear-gradient(135deg, #2563EB, #6366F1); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;">JD</div>
+            <div class="quick-user-avatar" style="background-color: #FF5A36;">JD</div>
             <span class="quick-user-name">John Doe</span>
-            <span class="quick-user-role">User</span>
+            <span class="quick-user-role">Member</span>
           </div>
 
           <div class="quick-user-card" data-username="jane_doe" role="button" tabindex="0">
-            <div class="quick-user-avatar" style="background: linear-gradient(135deg, #8B5CF6, #EC4899); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;">JD</div>
+            <div class="quick-user-avatar" style="background-color: #0D9488;">JD</div>
             <span class="quick-user-name">Jane Doe</span>
-            <span class="quick-user-role">User</span>
+            <span class="quick-user-role">Member</span>
           </div>
 
           <div class="quick-user-card" data-username="admin" role="button" tabindex="0">
-            <div class="quick-user-avatar" style="background: linear-gradient(135deg, #059669, #10B981); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;">AD</div>
+            <div class="quick-user-avatar" style="background-color: #D97706;">AD</div>
             <span class="quick-user-name">Admin</span>
             <span class="quick-user-role">Admin</span>
           </div>
         </div>
       </div>
 
-      <div class="auth-divider">or choose login / registration</div>
+      <div class="auth-divider">or sign in</div>
 
       <!-- Auth Switcher Tabs -->
-      <div class="auth-tabs" style="display:flex; gap:8px; border-bottom:1px solid var(--color-border); padding-bottom:8px;">
-        <button type="button" id="tab-auth-login" class="auth-tab-btn active" style="flex:1; padding:8px; border:none; background:none; font-weight:700; color:var(--color-primary); border-bottom:2px solid var(--color-primary); cursor:pointer;">Sign In</button>
-        <button type="button" id="tab-auth-signup" class="auth-tab-btn" style="flex:1; padding:8px; border:none; background:none; font-weight:600; color:var(--color-text-muted); cursor:pointer;">Create Account</button>
+      <div class="auth-tabs">
+        <button type="button" id="tab-auth-login" class="auth-tab-btn active">Sign in</button>
+        <button type="button" id="tab-auth-signup" class="auth-tab-btn">Create account</button>
       </div>
 
       <!-- Manual Login Form -->
       <form id="auth-form" class="auth-form">
         <div class="form-group">
           <label for="auth-username" class="form-label">Username</label>
-          <input type="text" id="auth-username" placeholder="e.g. john_doe" value="john_doe" required />
+          <input type="text" id="auth-username" placeholder="john_doe" value="john_doe" required />
         </div>
         <div class="form-group">
           <label for="auth-password" class="form-label">Password</label>
           <input type="password" id="auth-password" placeholder="••••••••" value="user123" required />
         </div>
         <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width: 100%; height: 42px; margin-top: 4px;">
-          Sign In
+          Sign in
         </button>
       </form>
 
@@ -93,11 +93,11 @@
       <form id="signup-form" class="auth-form" style="display: none;">
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div class="form-group">
-            <label for="signup-firstname" class="form-label">First Name</label>
+            <label for="signup-firstname" class="form-label">First name</label>
             <input type="text" id="signup-firstname" placeholder="Alice" required />
           </div>
           <div class="form-group">
-            <label for="signup-lastname" class="form-label">Last Name</label>
+            <label for="signup-lastname" class="form-label">Last name</label>
             <input type="text" id="signup-lastname" placeholder="Smith" required />
           </div>
         </div>
@@ -110,7 +110,7 @@
           <input type="email" id="signup-email" placeholder="alice@example.com" required />
         </div>
         <div class="form-group">
-          <label for="signup-phone" class="form-label">Phone Number</label>
+          <label for="signup-phone" class="form-label">Phone number</label>
           <input type="tel" id="signup-phone" placeholder="0987654321" required />
         </div>
         <div class="form-group">
@@ -119,20 +119,24 @@
         </div>
         <div class="form-group">
           <label for="signup-gender" class="form-label">Gender</label>
-          <select id="signup-gender" class="form-select" style="height:40px; border-radius:var(--radius-md); background:var(--color-bg-card); color:var(--color-text-primary); border:1px solid var(--color-border); padding:0 12px;">
+          <select id="signup-gender" class="form-select" style="height:40px; border-radius:var(--radius-md); background:var(--color-bg-input); color:var(--color-text-primary); border:1px solid var(--color-border); padding:0 12px;">
             <option value="MALE">Male</option>
             <option value="FEMALE">Female</option>
             <option value="OTHER">Other</option>
           </select>
         </div>
         <button type="submit" id="signup-submit-btn" class="btn btn-primary" style="width: 100%; height: 42px; margin-top: 4px;">
-          Register Account
+          Create account
         </button>
       </form>
 
       <div class="auth-footer">
-        <span id="auth-backend-info" style="cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="Click to change Backend API URL">Backend: <strong id="auth-backend-url-display">localhost:8080</strong> ⚙️</span>
-        <span style="font-size:11px; color:var(--color-text-muted);">Auto-fallback to Demo Mode</span>
+        <button type="button" id="auth-backend-info" class="server-switch-btn" title="Change server URL">
+          <svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+            <path d="M208,40H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48Zm0,32H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48ZM180,80a8,8,0,1,1-8-8A8,8,0,0,1,180,80Zm0,96a8,8,0,1,1-8-8A8,8,0,0,1,180,176Z"></path>
+          </svg>
+          <span>Server: <strong id="auth-backend-url-display">localhost:8080</strong></span>
+        </button>
       </div>
     </div>
   </div>
@@ -165,7 +169,7 @@
 
       <div class="rail-bottom">
         <button class="rail-avatar-btn" id="rail-user-profile-btn" aria-label="Current User Profile" title="Profile">
-          <div class="avatar-initials" id="rail-user-avatar" style="background: linear-gradient(135deg, #2563EB, #6366F1);">U</div>
+          <div class="avatar-initials" id="rail-user-avatar" style="background-color: #FF5A36;">U</div>
           <span class="presence-dot online"></span>
         </button>
 
@@ -196,7 +200,7 @@
           <svg class="search-icon" width="16" height="16" viewBox="0 0 256 256" fill="currentColor">
             <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
           </svg>
-          <input type="text" id="conversations-search-input" class="search-input" placeholder="Search conversations..." aria-label="Search conversations" />
+          <input type="text" id="conversations-search-input" class="search-input" placeholder="Search chats" aria-label="Search conversations" />
           <button id="search-clear-btn" class="search-clear-btn" aria-label="Clear search">✕</button>
         </div>
       </div>
@@ -224,8 +228,8 @@
             <path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6-1.08l-34.42,11.47,11.47-34.42a8,8,0,0,0-1.08-6A88,88,0,1,1,128,216Z"></path>
           </svg>
         </div>
-        <h2>Select a conversation</h2>
-        <p>Choose an existing thread from the left or start a new 1-on-1 or group chat.</p>
+        <h2>Pick a conversation</h2>
+        <p>Choose a chat on the left or start a new one.</p>
       </div>
 
       <!-- Active Chat Content -->
@@ -393,7 +397,7 @@
               id="chat-textarea"
               class="chat-textarea"
               rows="1"
-              placeholder="Write a message... (Enter to send, Shift+Enter for newline)"
+              placeholder="Message..."
               aria-label="Message text"
             ></textarea>
 
@@ -626,7 +630,7 @@
       </div>
       <div class="modal-body" style="display:flex; flex-direction:column; gap:16px;">
         <div style="display:flex; align-items:center; gap:16px;">
-          <div id="modal-profile-avatar" class="avatar-initials" style="width:60px; height:60px; font-size:22px; border-radius:var(--radius-pill); background:linear-gradient(135deg, #2563EB, #6366F1); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;">JD</div>
+          <div id="modal-profile-avatar" class="avatar-initials" style="width:60px; height:60px; font-size:22px; border-radius:var(--radius-pill); background-color:#FF5A36; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;">JD</div>
           <div>
             <h4 id="modal-profile-name" style="margin:0; font-size:17px; font-weight:700;">John Doe</h4>
             <span id="modal-profile-username" style="font-size:13px; color:var(--color-text-muted);">@john_doe</span>

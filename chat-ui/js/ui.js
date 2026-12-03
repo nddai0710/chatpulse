@@ -15,13 +15,14 @@ function resolveMediaUrl(url) {
   return `${baseUrl}${path}`;
 }
 
-// Color map for avatar fallbacks
+// Flat editorial youth palette for avatar fallbacks
 const AVATAR_COLORS = [
-  'linear-gradient(135deg, #2563EB, #6366F1)',
-  'linear-gradient(135deg, #059669, #10B981)',
-  'linear-gradient(135deg, #7C3AED, #A855F7)',
-  'linear-gradient(135deg, #D97706, #F59E0B)',
-  'linear-gradient(135deg, #DC2626, #EF4444)'
+  '#FF5A36',
+  '#0D9488',
+  '#D97706',
+  '#7C3AED',
+  '#16A34A',
+  '#E11D48'
 ];
 
 export function getAvatarHtml(name = 'User', avatarUrl = null, isOnline = false, size = 42) {
@@ -222,7 +223,7 @@ export function renderMessages(options = {}) {
           </svg>
         </div>
         <h3>No messages yet</h3>
-        <p>Send a message below to start the conversation in real-time.</p>
+        <p>Say hi to get the chat going.</p>
       </div>
     `;
     return;
@@ -297,9 +298,9 @@ export function renderMessages(options = {}) {
             ${messageBodyHtml}
             <div class="message-meta">
               <span>${timeFormatted}</span>
-              ${msg.isEdited ? `<span class="message-edited-tag" title="Edited">(edited)</span>` : ''}
+              ${msg.isEdited ? `<span class="message-edited-tag" title="Edited">Edited</span>` : ''}
               ${isOutgoing ? `
-                <span class="check-icon ${isRead ? 'double-check read' : 'double-check'}" title="${isRead ? 'Read' : 'Delivered'}" style="${isRead ? 'color: #38BDF8;' : 'opacity: 0.7;'}">
+                <span class="check-icon ${isRead ? 'double-check read' : 'double-check'}" title="${isRead ? 'Read' : 'Delivered'}" style="${isRead ? 'color: rgba(255, 255, 255, 0.96);' : 'opacity: 0.72;'}">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
@@ -445,8 +446,8 @@ export function renderPinnedBar(currentIndex = 0) {
 
   if (textEl) {
     let snippet = item.content || '';
-    if (item.type === 'IMAGE') snippet = '📷 [Attached Image]';
-    else if (item.type === 'FILE') snippet = '📎 [Attachment File]';
+    if (item.type === 'IMAGE') snippet = 'Photo';
+    else if (item.type === 'FILE') snippet = 'File attachment';
     textEl.textContent = snippet;
   }
 
@@ -548,19 +549,25 @@ export function renderDrawer(conv) {
         if (mRole === 'MEMBER') {
           actionButtonsHtml += `
             <button class="member-action-btn promote-admin" data-user-id="${m.userId}" data-username="${m.username}" title="Promote to Admin">
-              🛡️
+              <svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M208,40H48A16,16,0,0,0,32,56v58.77c0,89.62,75.82,119.34,91,124.38a15.44,15.44,0,0,0,10,0c15.2-5,91-34.76,91-124.38V56A16,16,0,0,0,208,40Zm0,74.77c0,78.42-66.35,104.62-80,109.18-13.65-4.56-80-30.76-80-109.18V56H208ZM165.66,130.34a8,8,0,0,1-11.32,11.32L136,123.31V176a8,8,0,0,1-16,0V123.31l-18.34,18.35a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0Z"></path>
+              </svg>
             </button>
           `;
         } else if (mRole === 'ADMIN') {
           actionButtonsHtml += `
             <button class="member-action-btn demote-member" data-user-id="${m.userId}" data-username="${m.username}" title="Demote to Member">
-              ⬇️
+              <svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"></path>
+              </svg>
             </button>
           `;
         }
         actionButtonsHtml += `
           <button class="member-action-btn transfer-owner" data-user-id="${m.userId}" data-username="${m.username}" title="Transfer Ownership">
-            👑
+            <svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+              <path d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM193.22,192H62.78L48.72,107.61l29.46,36.26a12,12,0,0,0,20.23-2.6L128,74l29.59,67.27a12,12,0,0,0,20.23,2.6l29.46-36.26Z"></path>
+            </svg>
           </button>
           <button class="member-action-btn danger kick-member" data-user-id="${m.userId}" data-username="${m.username}" title="Remove from Group">
             ✕
@@ -608,11 +615,11 @@ export function renderDrawer(conv) {
         const sender = escapeHtml(pm.senderFullName || pm.senderUsername || 'User');
         const time = formatTime(pm.pinnedAt || pm.createdAt);
         let snippet = pm.content || '';
-        if (pm.type === 'IMAGE') snippet = '📷 [Image]';
-        else if (pm.type === 'FILE') snippet = '📎 [File]';
+        if (pm.type === 'IMAGE') snippet = 'Photo';
+        else if (pm.type === 'FILE') snippet = 'File';
 
         return `
-          <div class="drawer-pinned-item" data-target-msg-id="${pm.id}" title="Click to view message" style="cursor: pointer; padding: 8px 10px; background: var(--color-bg-subtle, rgba(255,255,255,0.04)); border: 1px solid var(--color-border); border-radius: 8px; display: flex; flex-direction: column; gap: 4px; transition: border-color 0.2s ease;">
+          <div class="drawer-pinned-item" data-target-msg-id="${pm.id}" title="Jump to message">
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
               <span style="font-weight: 600; color: var(--color-primary);">${sender}</span>
               <span style="color: var(--color-text-muted);">${time}</span>

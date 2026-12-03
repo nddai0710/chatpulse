@@ -24,7 +24,7 @@
     width: 320px;
     z-index: 50;
     box-shadow: var(--shadow-xl);
-    background-color: var(--color-bg-card);
+    background-color: var(--color-bg-drawer);
   }
 }
 
@@ -53,21 +53,6 @@
 
   .brand-badge {
     display: none;
-  }
-
-  .rail-btn.active::before {
-    display: none;
-  }
-
-  .rail-btn.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 8px;
-    right: 8px;
-    height: 3px;
-    border-radius: 4px 4px 0 0;
-    background-color: var(--color-primary);
   }
 
   /* Content area holds either Sidebar OR Chat */
@@ -103,8 +88,12 @@
     padding: var(--space-sm) var(--space-md);
   }
 
+  .pinned-message-bar {
+    padding: 8px var(--space-md);
+  }
+
   .message-row {
-    max-width: 90%;
+    max-width: 88%;
   }
 
   .auth-card {

@@ -1,5 +1,6 @@
 /* ==========================================================================
-   ChatPulse Layout Architecture (4-Column Layout)
+   ChatPulse Layout Architecture (4-Column Messenger Shell)
+   Crisp warm layered surfaces without decorative blur or side stripes
    ========================================================================== */
 
 #app-root {
@@ -37,38 +38,38 @@
 }
 
 .brand-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background-color: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
-  box-shadow: var(--shadow-sm);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-xs);
   margin-bottom: var(--space-sm);
   cursor: pointer;
-  transition: transform var(--transition-fast);
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
 }
 
 .brand-badge:hover {
-  transform: scale(1.05);
+  background-color: var(--color-primary-hover);
+  transform: scale(1.04);
 }
 
 .rail-btn {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--color-text-secondary);
   position: relative;
-  transition: all var(--transition-fast);
 }
 
 .rail-btn:hover {
-  background-color: var(--color-bg-elevated);
+  background-color: var(--color-bg-hover);
   color: var(--color-text-primary);
 }
 
@@ -77,21 +78,10 @@
   color: var(--color-primary);
 }
 
-.rail-btn.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  border-radius: 0 4px 4px 0;
-  background-color: var(--color-primary);
-}
-
 /* User profile avatar on bottom rail */
 .rail-avatar-btn {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-pill);
   position: relative;
   cursor: pointer;
@@ -106,17 +96,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-family-display);
   font-weight: 700;
-  font-size: 14px;
-  color: white;
+  font-size: 13px;
+  color: #FFFFFF;
 }
 
 .presence-dot {
   position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 12px;
-  height: 12px;
+  bottom: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
   border-radius: var(--radius-pill);
   background-color: var(--color-status-online);
   border: 2px solid var(--color-bg-rail);
@@ -155,21 +146,22 @@
 }
 
 .panel-title {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-family-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .btn-icon-accent {
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background-color: var(--color-primary);
   color: var(--color-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-xs);
 }
 
 .btn-icon-accent:hover {
@@ -196,10 +188,10 @@
   width: 100%;
   padding-left: 36px;
   padding-right: 32px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-size: 13px;
   height: 38px;
-  background-color: var(--color-bg-input);
+  background-color: var(--color-bg-card);
   border: 1px solid var(--color-border);
 }
 
@@ -215,30 +207,29 @@
 /* Filter pills */
 .filter-tabs {
   display: flex;
-  gap: var(--space-xs);
-  padding: 0 var(--space-lg) var(--space-sm);
-  border-bottom: 1px solid var(--color-border-subtle);
+  gap: 6px;
+  padding: var(--space-xs) var(--space-lg) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .filter-tab {
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text-secondary);
   background: transparent;
   cursor: pointer;
-  transition: all var(--transition-fast);
 }
 
 .filter-tab:hover {
-  background-color: var(--color-bg-elevated);
+  background-color: var(--color-bg-hover);
   color: var(--color-text-primary);
 }
 
 .filter-tab.active {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
+  background-color: var(--color-text-primary);
+  color: var(--color-bg-chat);
 }
 
 /* Scrollable conversations container */
@@ -248,7 +239,7 @@
   padding: var(--space-sm);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: 4px;
 }
 
 /* ==========================================================================
@@ -271,10 +262,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--space-2xl);
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  background-color: var(--color-bg-chat);
   z-index: 10;
+  flex-shrink: 0;
 }
 
 .header-left {
@@ -299,18 +289,19 @@
 }
 
 .header-title {
-  font-size: 16px;
+  font-family: var(--font-family-display);
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .header-badge {
   font-size: 10px;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-primary-subtle);
-  color: var(--color-primary);
+  background-color: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -340,7 +331,7 @@
 }
 
 .header-action-btn:hover {
-  background-color: var(--color-bg-elevated);
+  background-color: var(--color-bg-hover);
   color: var(--color-text-primary);
 }
 
@@ -348,7 +339,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: var(--radius-pill);
   font-size: 11px;
   font-weight: 600;
@@ -362,11 +353,10 @@
 }
 
 .ws-status-chip .dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: var(--radius-pill);
   background-color: currentColor;
-  animation: pulseGlow 2s infinite ease-in-out;
 }
 
 /* Chat Messages Scroll Region */
@@ -382,10 +372,8 @@
 /* Chat Input Bar Footer */
 .chat-input-bar {
   padding: var(--space-md) var(--space-2xl) var(--space-lg);
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border-top: 1px solid var(--color-border);
+  background-color: var(--color-bg-chat);
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 /* ==========================================================================

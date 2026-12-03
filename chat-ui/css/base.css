@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ChatPulse Base Styles, Reset & Utility Classes
+   ChatPulse Base Styles, Reset & Browser Surface Polish
    ========================================================================== */
 
 *, *::before, *::after {
@@ -17,8 +17,14 @@ html, body {
   color: var(--color-text-primary);
   font-size: 14px;
   line-height: 1.5;
+  caret-color: var(--color-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-text-primary);
 }
 
 /* Accessible focus styling */
@@ -48,9 +54,12 @@ html, body {
 
 /* Typography elements */
 h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-display);
   font-weight: 700;
   color: var(--color-text-primary);
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 button {
@@ -59,7 +68,7 @@ button {
   background: none;
   cursor: pointer;
   color: inherit;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 button:disabled {
@@ -76,11 +85,16 @@ input, textarea, select {
   border-radius: var(--radius-md);
   padding: 10px 14px;
   outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--color-text-muted);
 }
 
 input:focus, textarea:focus, select:focus {
   border-color: var(--color-border-focus);
+  background-color: var(--color-bg-card);
   box-shadow: 0 0 0 3px var(--color-primary-subtle);
 }
 
@@ -99,7 +113,7 @@ svg {
 @keyframes scaleUp {
   from {
     opacity: 0;
-    transform: scale(0.94);
+    transform: scale(0.96);
   }
   to {
     opacity: 1;
@@ -107,10 +121,21 @@ svg {
   }
 }
 
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-12px);
+    transform: translateY(-10px);
   }
   to {
     opacity: 1;
@@ -121,7 +146,7 @@ svg {
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -135,17 +160,6 @@ svg {
   }
   30% {
     transform: translateY(-4px);
-  }
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.6;
-    transform: scale(1.15);
   }
 }
 
