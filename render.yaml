@@ -1,0 +1,51 @@
+# =============================================================================
+# ChatPulse Render Blueprint (Infrastructure-as-Code)
+# Deploys Backend (Docker Web Service) & Frontend (Static Site)
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. Backend Web Service: Spring Boot 3 + Flyway + WebSocket
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: chatpulse-service
+    runtime: docker
+    dockerContext: ./chat-service
+    dockerfilePath: ./chat-service/Dockerfile
+    plan: free
+    region: singapore
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: POSTGRES_URL
+        sync: false # Set to your Neon/Supabase JDBC URL
+      - key: POSTGRES_USER
+        sync: false # Set to your Neon/Supabase DB username
+      - key: POSTGRES_PASSWORD
+        sync: false # Set to your Neon/Supabase DB password
+      - key: JWT_ACCESS_KEY
+        sync: false # Optional custom Base64 256-bit secret key
+      - key: JWT_REFRESH_KEY
+        sync: false # Optional custom Base64 256-bit secret key
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false # Optional for persistent Cloud image/file uploads
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SWAGGER_ENABLED
+        value: true
+    healthCheckPath: /actuator/health
+
+  # ---------------------------------------------------------------------------
+  # 2. Frontend Web Service: ChatPulse Web UI (Nginx Alpine Reverse Proxy)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: chatpulse-ui
+    runtime: docker
+    dockerContext: ./chat-ui
+    dockerfilePath: ./chat-ui/Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /
+

@@ -1,0 +1,92 @@
+# =============================================================================
+# ChatPulse Full-Stack Orchestration (Docker Compose)
+# Services:
+#   1. postgres     : PostgreSQL 16 Alpine Database
+#   2. chat-service : Spring Boot 3 Real-time Chat Microservice
+#   3. chat-ui      : Nginx Alpine Reverse Proxy & Web UI
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Database Service (PostgreSQL 16)
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: chatpulse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-chat_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-chat_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - chatpulse-net
+
+  # ---------------------------------------------------------------------------
+  # Backend Service (Spring Boot 3 + Flyway Migration + WebSocket STOMP)
+  # ---------------------------------------------------------------------------
+  chat-service:
+    build:
+      context: ./chat-service
+      dockerfile: Dockerfile
+    container_name: chatpulse-service
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-chat_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      SERVER_PORT: 8080
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+    volumes:
+      - uploads_data:/app/uploads
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - chatpulse-net
+
+  # ---------------------------------------------------------------------------
+  # Frontend UI Service (Nginx Alpine + Reverse Proxy)
+  # ---------------------------------------------------------------------------
+  chat-ui:
+    build:
+      context: ./chat-ui
+      dockerfile: Dockerfile
+    container_name: chatpulse-ui
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - chat-service
+    networks:
+      - chatpulse-net
+
+# =============================================================================
+# Networks & Persistent Volumes
+# =============================================================================
+networks:
+  chatpulse-net:
+    name: chatpulse-net
+    driver: bridge
+
+volumes:
+  postgres_data:
+    name: chatpulse_postgres_data
+    driver: local
+  uploads_data:
+    name: chatpulse_uploads_data
+    driver: local
