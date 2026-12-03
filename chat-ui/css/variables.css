@@ -1,0 +1,156 @@
+/* ==========================================================================
+   ChatPulse Design System Variables (Powered by ui-ux-pro-max)
+   Style: Swiss Minimalism + Modern Glassmorphism
+   Tokens: Primary #2563EB | Presence #059669 | Typography: Plus Jakarta Sans
+   ========================================================================== */
+
+:root {
+  /* Brand Accents */
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-active: #1E40AF;
+  --color-primary-subtle: rgba(37, 99, 235, 0.1);
+  --color-primary-glow: rgba(37, 99, 235, 0.25);
+  --color-on-primary: #FFFFFF;
+
+  --color-secondary: #6366F1;
+  --color-secondary-subtle: rgba(99, 102, 241, 0.1);
+  --color-on-secondary: #FFFFFF;
+
+  --color-accent: #059669;
+  --color-accent-subtle: rgba(5, 150, 105, 0.12);
+  --color-on-accent: #FFFFFF;
+
+  --color-warning: #D97706;
+  --color-warning-subtle: rgba(217, 119, 6, 0.12);
+
+  --color-destructive: #DC2626;
+  --color-destructive-hover: #B91C1C;
+  --color-destructive-subtle: rgba(220, 38, 38, 0.1);
+  --color-on-destructive: #FFFFFF;
+
+  /* Surfaces - Light Mode (Default) */
+  --color-bg-app: #F8FAFC;
+  --color-bg-rail: #FFFFFF;
+  --color-bg-sidebar: #F1F5F9;
+  --color-bg-chat: #FFFFFF;
+  --color-bg-drawer: #F8FAFC;
+  --color-bg-card: #FFFFFF;
+  --color-bg-card-hover: #F8FAFC;
+  --color-bg-input: #FFFFFF;
+  --color-bg-overlay: rgba(15, 23, 42, 0.45);
+
+  /* Borders & Dividers */
+  --color-border: #E2E8F0;
+  --color-border-subtle: #EDF2F7;
+  --color-border-focus: #2563EB;
+
+  /* Text & Content */
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94A3B8;
+  --color-text-subtle: #CBD5E1;
+
+  /* Chat Bubbles */
+  --bubble-incoming-bg: #F1F5F9;
+  --bubble-incoming-text: #0F172A;
+  --bubble-incoming-border: #E2E8F0;
+  --bubble-outgoing-bg: #2563EB;
+  --bubble-outgoing-text: #FFFFFF;
+  --bubble-outgoing-border: transparent;
+
+  /* Presence Status */
+  --color-status-online: #10B981;
+  --color-status-offline: #94A3B8;
+  --color-status-away: #F59E0B;
+
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-blur: 16px;
+
+  /* Typography */
+  --font-family-base: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', Menlo, monospace;
+
+  /* Spacing Scale (4/8pt Rhythm) */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --space-4xl: 48px;
+
+  /* Border Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-bubble: 0 2px 8px rgba(15, 23, 42, 0.04);
+
+  /* Transitions & Animation Easing */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   Dark Mode Override
+   ========================================================================== */
+[data-theme="dark"] {
+  /* Surfaces - Dark Midnight OLED */
+  --color-bg-app: #080C14;
+  --color-bg-rail: #0D1322;
+  --color-bg-sidebar: #111827;
+  --color-bg-chat: #0F172A;
+  --color-bg-drawer: #111827;
+  --color-bg-card: #1E293B;
+  --color-bg-card-hover: #243248;
+  --color-bg-input: #1E293B;
+  --color-bg-overlay: rgba(0, 0, 0, 0.75);
+
+  /* Borders & Dividers */
+  --color-border: #1F2937;
+  --color-border-subtle: #293548;
+  --color-border-focus: #3B82F6;
+
+  /* Text & Content */
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #64748B;
+  --color-text-subtle: #334155;
+
+  /* Chat Bubbles */
+  --bubble-incoming-bg: #1E293B;
+  --bubble-incoming-text: #F8FAFC;
+  --bubble-incoming-border: #2E3E56;
+  --bubble-outgoing-bg: #2563EB;
+  --bubble-outgoing-text: #FFFFFF;
+  --bubble-outgoing-border: transparent;
+
+  /* Glassmorphism */
+  --glass-bg: rgba(17, 24, 39, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-blur: 16px;
+
+  /* Dark Mode Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 24px 36px rgba(0, 0, 0, 0.7);
+  --shadow-bubble: 0 2px 8px rgba(0, 0, 0, 0.25);
+}

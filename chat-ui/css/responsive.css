@@ -1,0 +1,128 @@
+/* ==========================================================================
+   ChatPulse Responsive Layouts (Mobile, Tablet, Desktop)
+   ========================================================================== */
+
+/* Back button in chat header for mobile */
+.mobile-back-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+/* Tablet (<= 1024px) */
+@media (max-width: 1024px) {
+  .chat-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 320px;
+    z-index: 50;
+    box-shadow: var(--shadow-xl);
+    background-color: var(--color-bg-card);
+  }
+}
+
+/* Mobile (<= 768px) */
+@media (max-width: 768px) {
+  #app-root {
+    flex-direction: column-reverse;
+  }
+
+  /* Bottom Navigation Bar on Mobile */
+  .nav-rail {
+    width: 100%;
+    height: 60px;
+    flex-direction: row;
+    border-right: none;
+    border-top: 1px solid var(--color-border);
+    padding: 0 var(--space-lg);
+    justify-content: space-around;
+  }
+
+  .rail-top, .rail-bottom {
+    flex-direction: row;
+    gap: var(--space-xl);
+    width: auto;
+  }
+
+  .brand-badge {
+    display: none;
+  }
+
+  .rail-btn.active::before {
+    display: none;
+  }
+
+  .rail-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 8px;
+    right: 8px;
+    height: 3px;
+    border-radius: 4px 4px 0 0;
+    background-color: var(--color-primary);
+  }
+
+  /* Content area holds either Sidebar OR Chat */
+  .conversations-panel {
+    width: 100%;
+    height: calc(100% - 60px);
+  }
+
+  .chat-stage {
+    width: 100%;
+    height: calc(100% - 60px);
+    position: absolute;
+    inset: 0 0 60px 0;
+    z-index: 30;
+    transform: translateX(100%);
+    transition: transform var(--transition-normal);
+  }
+
+  /* When conversation is selected on mobile */
+  #app-root.mobile-chat-active .chat-stage {
+    transform: translateX(0);
+  }
+
+  .mobile-back-btn {
+    display: flex;
+  }
+
+  .chat-messages-container {
+    padding: var(--space-md);
+  }
+
+  .chat-input-bar {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .message-row {
+    max-width: 90%;
+  }
+
+  .auth-card {
+    padding: var(--space-xl);
+  }
+}
+
+/* Small mobile (<= 480px) */
+@media (max-width: 480px) {
+  .quick-login-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-header {
+    padding: 0 var(--space-md);
+  }
+
+  .header-actions .ws-status-chip {
+    display: none;
+  }
+}
