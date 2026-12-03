@@ -1,0 +1,19 @@
+{
+  "name": "chatpulse-ui",
+  "version": "1.0.0",
+  "description": "ChatPulse - Modern Real-Time Chat Frontend with UI/UX Pro Max Design System",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve -l 3000 .",
+    "start": "npx serve -l 3000 ."
+  },
+  "keywords": [
+    "chat",
+    "real-time",
+    "websocket",
+    "ui-ux-pro-max",
+    "spring-boot"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}
