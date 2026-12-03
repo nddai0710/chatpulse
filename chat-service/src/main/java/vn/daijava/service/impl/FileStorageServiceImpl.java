@@ -62,14 +62,14 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Override
     public FileUploadResponse storeFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new InvalidDataException("Failed to store empty file");
+            throw new InvalidDataException("Không thể tải lên tệp trống");
         }
 
         String originalFilename = StringUtils.cleanPath(Objects.requireNonNullElse(file.getOriginalFilename(), "file"));
 
         // Security check against path traversal
         if (originalFilename.contains("..")) {
-            throw new InvalidDataException("Cannot store file with relative path outside current directory: " + originalFilename);
+            throw new InvalidDataException("Tên tệp không hợp lệ: " + originalFilename);
         }
 
         String contentType = file.getContentType();
@@ -95,7 +95,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             log.info("Successfully stored file locally: {} as {}", originalFilename, storedFileName);
         } catch (IOException e) {
             log.error("Failed to store file: {}", originalFilename, e);
-            throw new RuntimeException("Failed to store file " + originalFilename, e);
+            throw new RuntimeException("Không thể lưu tệp " + originalFilename, e);
         }
 
         return FileUploadResponse.builder()
@@ -153,7 +153,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() >= 300) {
                 log.error("Cloudinary upload failed ({}): {}", response.statusCode(), response.body());
-                throw new RuntimeException("Cloudinary upload failed with status " + response.statusCode());
+                throw new RuntimeException("Tải tệp lên thất bại (mã " + response.statusCode() + ")");
             }
 
             JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
@@ -161,7 +161,7 @@ public class FileStorageServiceImpl implements FileStorageService {
                     ? json.get("secure_url").getAsString()
                     : null;
             if (!StringUtils.hasText(secureUrl)) {
-                throw new RuntimeException("Cloudinary upload response missing secure_url");
+                throw new RuntimeException("Không nhận được đường dẫn tệp sau khi tải lên");
             }
             String publicId = json.has("public_id") && !json.get("public_id").isJsonNull()
                     ? json.get("public_id").getAsString()
@@ -178,10 +178,10 @@ public class FileStorageServiceImpl implements FileStorageService {
                     .build();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new RuntimeException("Interrupted while uploading file to Cloudinary", e);
+            throw new RuntimeException("Quá trình tải tệp lên bị gián đoạn", e);
         } catch (IOException e) {
             log.error("Failed to upload file {} to Cloudinary", originalFilename, e);
-            throw new RuntimeException("Failed to upload file to Cloudinary: " + originalFilename, e);
+            throw new RuntimeException("Không thể tải tệp lên: " + originalFilename, e);
         }
     }
 

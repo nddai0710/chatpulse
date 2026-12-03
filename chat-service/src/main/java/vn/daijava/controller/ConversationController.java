@@ -42,7 +42,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("conversation list")
+                .message("Danh sách cuộc trò chuyện")
                 .data(conversationService.findUserConversations(currentUser.getId(), page, size))
                 .build();
     }
@@ -56,7 +56,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.OK.value())
-                .message("conversation")
+                .message("Chi tiết cuộc trò chuyện")
                 .data(conversationService.findById(conversationId))
                 .build();
     }
@@ -72,7 +72,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.CREATED.value())
-                .message("conversation created successful")
+                .message("Tạo cuộc trò chuyện thành công")
                 .data(conversationService.save(currentUser.getId(), request))
                 .build();
     }
@@ -89,7 +89,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.ACCEPTED.value())
-                .message("conversation updated success")
+                .message("Cập nhật cuộc trò chuyện thành công")
                 .build();
     }
 
@@ -105,7 +105,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.RESET_CONTENT.value())
-                .message("Conversation deleted successfully")
+                .message("Đã xóa cuộc trò chuyện")
                 .build();
     }
 
@@ -122,7 +122,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.ACCEPTED.value())
-                .message("member added successfully")
+                .message("Đã thêm thành viên vào nhóm")
                 .build();
     }
 
@@ -139,7 +139,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.RESET_CONTENT.value())
-                .message("member removed successfully")
+                .message("Đã xóa thành viên khỏi nhóm")
                 .build();
     }
 
@@ -156,7 +156,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.ACCEPTED.value())
-                .message("Left conversation successfully")
+                .message("Đã rời khỏi cuộc trò chuyện")
                 .build();
     }
 
@@ -174,7 +174,7 @@ public class ConversationController {
 
         return ApiResponse.builder()
                 .status(HttpStatus.ACCEPTED.value())
-                .message("Role updated successfully")
+                .message("Cập nhật vai trò thành công")
                 .build();
     }
 }

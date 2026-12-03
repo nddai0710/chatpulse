@@ -78,9 +78,9 @@ public class MessageServiceImpl implements MessageService {
         validateMembership(req.getConversationId(), senderId);
 
         ConversationEntity conversation = conversationRepository.findById(req.getConversationId())
-                .orElseThrow(() -> new ResourceNotFoundException("Conversation not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cuộc trò chuyện"));
         UserEntity sender = userRepository.findById(senderId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
 
         MessageEntity message = new MessageEntity();
         message.setConversation(conversation);
@@ -91,9 +91,9 @@ public class MessageServiceImpl implements MessageService {
 
         if (req.getReplyToMessageId() != null) {
             MessageEntity replyTo = messageRepository.findById(req.getReplyToMessageId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Reply target message not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin nhắn được trả lời"));
             if (!replyTo.getConversation().getId().equals(req.getConversationId())) {
-                throw new InvalidDataException("Cannot reply to a message from a different conversation");
+                throw new InvalidDataException("Không thể trả lời tin nhắn từ cuộc trò chuyện khác");
             }
             message.setReplyTo(replyTo);
         }
@@ -113,9 +113,39 @@ public class MessageServiceImpl implements MessageService {
 
         // Broadcast real-time message via STOMP to all subscribers of this conversation
         messagingTemplate.convertAndSend("/topic/conversation/" + req.getConversationId(), response);
+        pushConversationPreview(saved);
         log.info("Broadcasted message {} to /topic/conversation/{}", saved.getId(), req.getConversationId());
 
         return response;
+    }
+
+    private void pushConversationPreview(MessageEntity saved) {
+        Long convId = saved.getConversation().getId();
+        List<ConversationMemberEntity> members = conversationMemberRepository.findByConversationId(convId);
+        if (members == null || members.isEmpty()) {
+            return;
+        }
+
+        String previewText = switch (saved.getType()) {
+            case IMAGE -> "[Hình ảnh]";
+            case FILE -> "[Tệp đính kèm]";
+            default -> saved.getContent();
+        };
+
+        Map<String, Object> previewEvent = new LinkedHashMap<>();
+        previewEvent.put("type", "NEW_MESSAGE_PREVIEW");
+        previewEvent.put("conversationId", convId);
+        previewEvent.put("senderId", saved.getSender().getId());
+        previewEvent.put("senderUsername", saved.getSender().getUsername());
+        previewEvent.put("senderFullName", (saved.getSender().getFirstName() + " " + saved.getSender().getLastName()).trim());
+        previewEvent.put("lastMessage", previewText);
+        previewEvent.put("lastMessageTime", saved.getCreatedAt());
+
+        for (ConversationMemberEntity member : members) {
+            if (member.getUser() != null && member.getUser().getUsername() != null) {
+                messagingTemplate.convertAndSend("/topic/user/" + member.getUser().getUsername() + "/conversations", previewEvent);
+            }
+        }
     }
 
     @Override
@@ -124,10 +154,10 @@ public class MessageServiceImpl implements MessageService {
         log.info("Deleting message: {} by user: {}", messageId, currentUserId);
 
         MessageEntity message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new ResourceNotFoundException("Message not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin nhắn"));
 
         if (!message.getSender().getId().equals(currentUserId)) {
-            throw new AccessDeniedException("You can only delete your own messages");
+            throw new AccessDeniedException("Bạn chỉ có thể xóa tin nhắn của chính mình");
         }
 
         message.setStatus(MessageStatus.DELETED);
@@ -140,18 +170,18 @@ public class MessageServiceImpl implements MessageService {
         log.info("User {} editing message {}: {}", currentUserId, messageId, req.getContent());
 
         MessageEntity message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new ResourceNotFoundException("Message not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin nhắn"));
 
         if (!message.getSender().getId().equals(currentUserId)) {
-            throw new AccessDeniedException("You can only edit your own messages");
+            throw new AccessDeniedException("Bạn chỉ có thể chỉnh sửa tin nhắn của chính mình");
         }
 
         if (message.getStatus() == MessageStatus.DELETED) {
-            throw new InvalidDataException("Cannot edit a deleted message");
+            throw new InvalidDataException("Không thể chỉnh sửa tin nhắn đã bị xóa");
         }
 
         if (message.getType() != MessageType.TEXT) {
-            throw new InvalidDataException("Only text messages can be edited");
+            throw new InvalidDataException("Chỉ có thể chỉnh sửa tin nhắn văn bản");
         }
 
         message.setContent(req.getContent());
@@ -258,16 +288,16 @@ public class MessageServiceImpl implements MessageService {
         log.info("User {} reacting to message {} with emoji {}", currentUserId, messageId, emoji);
 
         MessageEntity message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new ResourceNotFoundException("Message not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin nhắn"));
 
         if (message.getStatus() == MessageStatus.DELETED) {
-            throw new InvalidDataException("Cannot react to deleted message");
+            throw new InvalidDataException("Không thể thả cảm xúc cho tin nhắn đã xóa");
         }
 
         validateMembership(message.getConversation().getId(), currentUserId);
 
         UserEntity user = userRepository.findById(currentUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
 
         Optional<MessageReactionEntity> existingOpt = messageReactionRepository
                 .findByMessageIdAndUserId(messageId, currentUserId);
@@ -314,10 +344,10 @@ public class MessageServiceImpl implements MessageService {
         log.info("User {} toggling pin for message {}", currentUserId, messageId);
 
         MessageEntity message = messageRepository.findById(messageId)
-                .orElseThrow(() -> new ResourceNotFoundException("Message not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tin nhắn"));
 
         if (message.getStatus() == MessageStatus.DELETED) {
-            throw new InvalidDataException("Cannot pin a deleted message");
+            throw new InvalidDataException("Không thể ghim tin nhắn đã bị xóa");
         }
 
         ConversationEntity conversation = message.getConversation();
@@ -374,9 +404,9 @@ public class MessageServiceImpl implements MessageService {
         if (conversation.getType() == ConversationType.GROUP) {
             ConversationMemberEntity member = conversationMemberRepository
                     .findByConversationIdAndUserId(conversation.getId(), currentUserId)
-                    .orElseThrow(() -> new AccessDeniedException("You are not a member of this conversation"));
+                    .orElseThrow(() -> new AccessDeniedException("Bạn không phải thành viên của cuộc trò chuyện này"));
             if (member.getRole() != MemberRole.OWNER && member.getRole() != MemberRole.ADMIN) {
-                throw new AccessDeniedException("Only OWNER or ADMIN can pin messages in a group");
+                throw new AccessDeniedException("Chỉ trưởng nhóm hoặc quản trị viên mới có thể ghim tin nhắn");
             }
         } else {
             validateMembership(conversation.getId(), currentUserId);
@@ -429,7 +459,7 @@ public class MessageServiceImpl implements MessageService {
 
     private void validateMembership(Long conversationId, Long userId) {
         if (!conversationMemberRepository.existsByConversationIdAndUserId(conversationId, userId)) {
-            throw new AccessDeniedException("You are not a member of this conversation");
+            throw new AccessDeniedException("Bạn không phải thành viên của cuộc trò chuyện này");
         }
     }
 

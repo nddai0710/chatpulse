@@ -116,8 +116,8 @@ class ApiClient {
 
       const data = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        throw new Error(data?.message || `HTTP ${response.status}: ${response.statusText}`);
+      if (!response.ok || (data && typeof data.status === 'number' && data.status >= 400)) {
+        throw new Error(data?.message || `Lỗi máy chủ (${response.status})`);
       }
       return data;
     } catch (error) {
@@ -142,7 +142,7 @@ class ApiClient {
           isDemo: false
         };
       }
-      throw new Error('No access token returned');
+      throw new Error('Không nhận được token đăng nhập');
     } catch (err) {
       // Check preset users for mock fallback
       const match = PRESET_USERS.find(u => u.username === username);
@@ -160,6 +160,20 @@ class ApiClient {
     return this.request('/auth/sign-up', {
       method: 'POST',
       body: JSON.stringify(userData)
+    });
+  }
+
+  async verifyEmail(email, code) {
+    return this.request('/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ email, code })
+    });
+  }
+
+  async resendVerification(email) {
+    return this.request('/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email })
     });
   }
 
@@ -203,7 +217,7 @@ class ApiClient {
       const newId = Date.now();
       const mockConv = {
         id: newId,
-        name: name || (type === 'PRIVATE' ? 'Direct Chat' : 'New Group'),
+        name: name || (type === 'PRIVATE' ? 'Trò chuyện riêng' : 'Nhóm mới'),
         type: type || 'PRIVATE',
         status: 'ACTIVE',
         avatarUrl: avatarUrl || null,
@@ -459,29 +473,40 @@ class ApiClient {
               existing.reactedByMe = true;
             }
           } else {
-            msg.reactions.push({ emoji, count: 1, users: ['You'], reactedByMe: true });
+            msg.reactions.push({ emoji, count: 1, users: ['Bạn'], reactedByMe: true });
           }
           return msg.reactions;
         }
       }
-      return [{ emoji, count: 1, users: ['You'], reactedByMe: true }];
+      return [{ emoji, count: 1, users: ['Bạn'], reactedByMe: true }];
     }
   }
 
   /* ---------------- Users ---------------- */
   async getUsers(keyword = '') {
     try {
-      const query = keyword ? `?keyword=${encodeURIComponent(keyword)}` : '';
-      const res = await this.request(`/user/search${query}`);
+      const clean = (keyword || '').trim();
+      const params = new URLSearchParams({ page: '1', size: '30' });
+      if (clean) {
+        params.set('keyword', clean);
+      }
+      const res = await this.request(`/user/search?${params.toString()}`);
       return res?.data?.users || [];
     } catch {
-      return PRESET_USERS.map((u, i) => ({
-        id: i + 1,
-        username: u.username,
-        firstName: u.firstName,
-        lastName: u.lastName,
-        avatarUrl: u.avatar
-      }));
+      const q = (keyword || '').trim().replace(/^@/, '').toLowerCase();
+      return PRESET_USERS
+        .filter(u => !q
+          || u.username.toLowerCase().includes(q)
+          || `${u.firstName} ${u.lastName}`.toLowerCase().includes(q)
+          || (u.email || '').toLowerCase().includes(q))
+        .map((u, i) => ({
+          id: i + 1,
+          username: u.username,
+          firstName: u.firstName,
+          lastName: u.lastName,
+          email: u.email,
+          avatarUrl: u.avatar
+        }));
     }
   }
 }

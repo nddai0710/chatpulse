@@ -133,12 +133,47 @@ class StateManager {
     const conv = this.conversations.find(c => c.id === message.conversationId);
     if (conv) {
       conv.lastMessage = message.content;
-      conv.lastMessageTime = 'Just now';
+      conv.lastMessageTime = 'Vừa xong';
       if (this.activeConversationId !== message.conversationId) {
         conv.unreadCount = (conv.unreadCount || 0) + 1;
       }
       this.notify('conversations', this.conversations);
     }
+  }
+
+  upsertConversation(conversation) {
+    if (!conversation || !conversation.id) return;
+    const convId = Number(conversation.id);
+    const idx = this.conversations.findIndex(c => Number(c.id) === convId);
+    if (idx >= 0) {
+      const merged = { ...this.conversations[idx], ...conversation };
+      this.conversations = [merged, ...this.conversations.filter((_, i) => i !== idx)];
+    } else {
+      this.conversations = [conversation, ...this.conversations];
+    }
+    this.notify('conversations', this.conversations);
+  }
+
+  applyConversationPreview(event) {
+    if (!event || !event.conversationId) return false;
+    const convId = Number(event.conversationId);
+    const idx = this.conversations.findIndex(c => Number(c.id) === convId);
+    if (idx < 0) return false;
+
+    const existing = this.conversations[idx];
+    const isFromMe = event.senderUsername && this.currentUser?.username === event.senderUsername;
+    const isActive = Number(this.activeConversationId) === convId;
+    const updated = {
+      ...existing,
+      lastMessage: event.lastMessage ?? existing.lastMessage,
+      lastMessageTime: event.lastMessageTime || new Date().toISOString(),
+      unreadCount: (!isFromMe && !isActive)
+        ? (existing.unreadCount || 0) + 1
+        : (existing.unreadCount || 0)
+    };
+    this.conversations = [updated, ...this.conversations.filter((_, i) => i !== idx)];
+    this.notify('conversations', this.conversations);
+    return true;
   }
 
   clearUnread(conversationId) {

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import vn.daijava.common.TokenType;
+import vn.daijava.common.UserStatus;
 import vn.daijava.controller.response.SignInRequest;
 import vn.daijava.controller.response.TokenResponse;
 import vn.daijava.exception.InvalidDataException;
@@ -49,9 +51,16 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             log.info("authenticated roles: {}", authorities);
 
             SecurityContextHolder.getContext().setAuthentication(authenticate);
+        } catch (DisabledException e) {
+            log.warn("Disabled account login attempt for username: {}", request.getUsername());
+            UserEntity user = userRepository.findByUsername(request.getUsername());
+            if (user != null && user.getStatus() == UserStatus.NONE && !Boolean.TRUE.equals(user.getEmailVerified())) {
+                throw new AccessDeniedException("Tài khoản chưa xác thực email. Vui lòng kiểm tra hộp thư để nhập mã OTP.");
+            }
+            throw new AccessDeniedException("Tài khoản đang tạm khóa hoặc chưa được kích hoạt.");
         } catch (AuthenticationException e) {
             log.error("Login fail, message = {}", e.getMessage());
-            throw new AccessDeniedException(e.getMessage());
+            throw new AccessDeniedException("Tên đăng nhập hoặc mật khẩu không đúng.");
         }
 
         String accessToken = jwtService.generateAccessToken(request.getUsername(), authorities);
@@ -68,7 +77,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         log.info("Process refresh token request");
 
         if (refreshToken == null || refreshToken.isBlank()) {
-            throw new InvalidDataException("Refresh token must not be blank");
+            throw new InvalidDataException("Refresh token không được để trống");
         }
 
         String token = refreshToken.trim();
@@ -86,7 +95,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         String username = jwtService.extractUsername(token, TokenType.REFRESH_TOKEN);
         UserEntity user = userRepository.findByUsername(username);
         if (user == null || !user.isEnabled()) {
-            throw new AccessDeniedException("User not found or inactive");
+            throw new AccessDeniedException("Tài khoản không tồn tại hoặc chưa được kích hoạt");
         }
 
         List<String> authorities = user.getAuthorities().stream()

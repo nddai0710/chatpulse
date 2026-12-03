@@ -189,7 +189,58 @@ class ControllerIntegrationTest {
                         .content("{\"content\":\"\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.error").value("Invalid Payload"));
+                .andExpect(jsonPath("$.error").value("Dữ liệu không hợp lệ"));
+    }
+
+    @Test
+    @DisplayName("Should register user with email verification flow")
+    void testSignUpEndpointReturnsVerificationRequired() throws Exception {
+        when(userService.registerWithEmailVerification(any()))
+                .thenReturn(java.util.Map.of(
+                        "userId", 10L,
+                        "username", "an_nguyen",
+                        "email", "an@gmail.com",
+                        "verificationRequired", true
+                ));
+
+        mockMvc.perform(post("/auth/sign-up")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "firstName": "An",
+                                  "lastName": "Nguyen",
+                                  "username": "an_nguyen",
+                                  "email": "an@gmail.com",
+                                  "phone": "0987654321",
+                                  "password": "user123"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(201))
+                .andExpect(jsonPath("$.data.verificationRequired").value(true))
+                .andExpect(jsonPath("$.data.email").value("an@gmail.com"));
+    }
+
+    @Test
+    @DisplayName("Should verify email OTP and return 200")
+    void testVerifyEmailEndpointSuccess() throws Exception {
+        mockMvc.perform(post("/auth/verify-email")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"an@gmail.com\",\"code\":\"123456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(200))
+                .andExpect(jsonPath("$.data").value(true));
+    }
+
+    @Test
+    @DisplayName("Should reject resend verification when email is blank")
+    void testResendVerificationValidationFailure() throws Exception {
+        mockMvc.perform(post("/auth/resend-verification")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Dữ liệu không hợp lệ"));
     }
 
     @Test

@@ -65,6 +65,16 @@ public class UserEntity extends AbstractEntity<Long> implements UserDetails, Ser
     @Column(name = "status", length = 255)
     private UserStatus status;
 
+    @Column(name = "email_verified", nullable = false)
+    private Boolean emailVerified = false;
+
+    @Column(name = "verification_code", length = 16)
+    private String verificationCode;
+
+    @Column(name = "verification_code_expires_at")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date verificationCodeExpiresAt;
+
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private Set<UserHasRole> roles = new HashSet<>();
 

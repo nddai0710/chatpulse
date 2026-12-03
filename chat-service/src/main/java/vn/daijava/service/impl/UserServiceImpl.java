@@ -2,6 +2,7 @@ package vn.daijava.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -11,9 +12,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import vn.daijava.common.UserStatus;
+import vn.daijava.common.UserType;
+import vn.daijava.controller.request.ResendVerificationRequest;
 import vn.daijava.controller.request.UserCreationRequest;
 import vn.daijava.controller.request.UserPasswordRequest;
 import vn.daijava.controller.request.UserUpdateRequest;
+import vn.daijava.controller.request.VerifyEmailRequest;
 import vn.daijava.controller.response.UserPageResponse;
 import vn.daijava.controller.response.UserResponse;
 import vn.daijava.exception.InvalidDataException;
@@ -24,9 +28,16 @@ import vn.daijava.model.UserHasRole;
 import vn.daijava.repository.RoleRepository;
 import vn.daijava.repository.UserHasRoleRepository;
 import vn.daijava.repository.UserRepository;
+import vn.daijava.service.EmailService;
 import vn.daijava.service.UserService;
 
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,10 +46,16 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
+    private static final SecureRandom OTP_RANDOM = new SecureRandom();
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserHasRoleRepository userHasRoleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
+
+    @Value("${app.email.otp-expiry-minutes:10}")
+    private int otpExpiryMinutes = 10;
 
     @Override
     public UserPageResponse findAll(String keyword, String sort, int page, int size) {
@@ -67,12 +84,33 @@ public class UserServiceImpl implements UserService {
         Page<UserEntity> entityPage;
 
         if (StringUtils.hasLength(keyword)) {
-            keyword = "%" + keyword.toLowerCase() + "%";
-            entityPage = userRepository.searchByKeyword(keyword, pageable);
+            String normalized = keyword.trim();
+            if (normalized.startsWith("@")) {
+                normalized = normalized.substring(1).trim();
+            }
+            if (StringUtils.hasLength(normalized)) {
+                entityPage = userRepository.searchByKeyword("%" + normalized.toLowerCase(Locale.ROOT) + "%", pageable);
+            } else {
+                entityPage = userRepository.findAll(pageable);
+            }
         } else {
             entityPage = userRepository.findAll(pageable);
         }
 
+        return getUserPageResponse(page, size, entityPage);
+    }
+
+    @Override
+    public UserPageResponse searchActiveUsers(String keyword, int page, int size) {
+        int pageNo = page > 0 ? page - 1 : 0;
+        Pageable pageable = PageRequest.of(pageNo, size, Sort.by(Sort.Direction.ASC, "id"));
+        String normalized = keyword == null ? "" : keyword.trim();
+        if (normalized.startsWith("@")) {
+            normalized = normalized.substring(1).trim();
+        }
+        Page<UserEntity> entityPage = StringUtils.hasLength(normalized)
+                ? userRepository.searchByKeyword("%" + normalized.toLowerCase(Locale.ROOT) + "%", pageable)
+                : userRepository.findAllByStatus(UserStatus.ACTIVE, pageable);
         return getUserPageResponse(page, size, entityPage);
     }
 
@@ -100,7 +138,7 @@ public class UserServiceImpl implements UserService {
         log.info("Find User by username: {}", username);
         UserEntity user = userRepository.findByUsername(username);
         if (user == null) {
-            throw new ResourceNotFoundException("User not found with username: " + username);
+            throw new ResourceNotFoundException("Không tìm thấy người dùng với tên đăng nhập: " + username);
         }
         return UserResponse.builder()
                 .id(user.getId())
@@ -121,7 +159,7 @@ public class UserServiceImpl implements UserService {
         log.info("Find User by email: {}", email);
         UserEntity user = userRepository.findByEmail(email);
         if (user == null) {
-            throw new ResourceNotFoundException("User not found with email: " + email);
+            throw new ResourceNotFoundException("Không tìm thấy người dùng với email: " + email);
         }
         return UserResponse.builder()
                 .id(user.getId())
@@ -144,12 +182,12 @@ public class UserServiceImpl implements UserService {
 
         UserEntity userByEmail = userRepository.findByEmail(req.getEmail());
         if (userByEmail != null) {
-            throw new InvalidDataException("User with email: " + req.getEmail() + " already exists");
+            throw new InvalidDataException("Email " + req.getEmail() + " đã được sử dụng");
         }
 
         UserEntity userByUsername = userRepository.findByUsername(req.getUsername());
         if (userByUsername != null) {
-            throw new InvalidDataException("User with username: " + req.getUsername() + " already exists");
+            throw new InvalidDataException("Tên đăng nhập " + req.getUsername() + " đã tồn tại");
         }
 
         UserEntity user = new UserEntity();
@@ -161,12 +199,117 @@ public class UserServiceImpl implements UserService {
         user.setPhone(req.getPhone());
         user.setUsername(req.getUsername());
         user.setPassword(passwordEncoder.encode(req.getPassword()));
-        user.setType(req.getType());
+        user.setType(req.getType() != null ? req.getType() : UserType.User);
         user.setStatus(UserStatus.ACTIVE);
+        user.setEmailVerified(true);
 
         UserEntity result = userRepository.save(user);
+        assignDefaultUserRole(result);
+        return result.getId();
+    }
 
-        // Assign default User role
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Map<String, Object> registerWithEmailVerification(UserCreationRequest req) {
+        log.info("Registering user with email verification: {}", req.getUsername());
+
+        String normalizedEmail = emailService.validateRealEmail(req.getEmail());
+        String normalizedUsername = req.getUsername().trim();
+
+        UserEntity userByEmail = userRepository.findByEmailIgnoreCase(normalizedEmail).orElse(null);
+        UserEntity userByUsername = userRepository.findByUsername(normalizedUsername);
+
+        if (userByEmail != null && (Boolean.TRUE.equals(userByEmail.getEmailVerified()) || userByEmail.getStatus() == UserStatus.ACTIVE)) {
+            throw new InvalidDataException("Email này đã được đăng ký tài khoản");
+        }
+
+        if (userByUsername != null && (userByEmail == null || !userByUsername.getId().equals(userByEmail.getId()))) {
+            throw new InvalidDataException("Tên đăng nhập " + normalizedUsername + " đã tồn tại");
+        }
+
+        boolean isReusingPending = userByEmail != null;
+        UserEntity user = isReusingPending ? userByEmail : new UserEntity();
+        user.setFirstName(req.getFirstName().trim());
+        user.setLastName(req.getLastName().trim());
+        user.setGender(req.getGender());
+        user.setBirthday(req.getBirthday());
+        user.setEmail(normalizedEmail);
+        user.setPhone(req.getPhone());
+        user.setUsername(normalizedUsername);
+        user.setPassword(passwordEncoder.encode(req.getPassword()));
+        user.setType(UserType.User);
+        user.setStatus(UserStatus.NONE);
+        user.setEmailVerified(false);
+
+        String otpCode = generateOtpCode();
+        user.setVerificationCode(otpCode);
+        user.setVerificationCodeExpiresAt(Date.from(Instant.now().plusSeconds(otpExpiryMinutes * 60L)));
+
+        UserEntity saved = userRepository.save(user);
+        if (!isReusingPending) {
+            assignDefaultUserRole(saved);
+        }
+
+        String displayName = (saved.getFirstName() + " " + saved.getLastName()).trim();
+        emailService.sendVerificationOtp(normalizedEmail, displayName, otpCode);
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("userId", saved.getId());
+        payload.put("username", saved.getUsername());
+        payload.put("email", normalizedEmail);
+        payload.put("verificationRequired", true);
+        return payload;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void verifyEmail(VerifyEmailRequest req) {
+        String normalizedEmail = req.getEmail().trim().toLowerCase(Locale.ROOT);
+        UserEntity user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản với email này"));
+
+        if (Boolean.TRUE.equals(user.getEmailVerified()) && user.getStatus() == UserStatus.ACTIVE) {
+            return;
+        }
+
+        String submittedCode = req.getCode().trim();
+        if (user.getVerificationCode() == null || !user.getVerificationCode().equals(submittedCode)) {
+            throw new InvalidDataException("Mã OTP không chính xác. Vui lòng kiểm tra lại.");
+        }
+
+        if (user.getVerificationCodeExpiresAt() == null || user.getVerificationCodeExpiresAt().before(new Date())) {
+            throw new InvalidDataException("Mã OTP đã hết hạn. Vui lòng yêu cầu gửi lại mã mới.");
+        }
+
+        user.setEmailVerified(true);
+        user.setStatus(UserStatus.ACTIVE);
+        user.setVerificationCode(null);
+        user.setVerificationCodeExpiresAt(null);
+        userRepository.save(user);
+        log.info("Verified email for user: {} ({})", user.getUsername(), normalizedEmail);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void resendVerificationCode(ResendVerificationRequest req) {
+        String normalizedEmail = emailService.validateRealEmail(req.getEmail());
+        UserEntity user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản đăng ký với email này"));
+
+        if (Boolean.TRUE.equals(user.getEmailVerified()) && user.getStatus() == UserStatus.ACTIVE) {
+            throw new InvalidDataException("Email này đã được xác thực. Bạn có thể đăng nhập ngay.");
+        }
+
+        String otpCode = generateOtpCode();
+        user.setVerificationCode(otpCode);
+        user.setVerificationCodeExpiresAt(Date.from(Instant.now().plusSeconds(otpExpiryMinutes * 60L)));
+        userRepository.save(user);
+
+        String displayName = (user.getFirstName() + " " + user.getLastName()).trim();
+        emailService.sendVerificationOtp(normalizedEmail, displayName, otpCode);
+    }
+
+    private void assignDefaultUserRole(UserEntity user) {
         Role userRole = roleRepository.findByName("User").orElseGet(() -> {
             Role role = new Role();
             role.setName("User");
@@ -175,12 +318,14 @@ public class UserServiceImpl implements UserService {
         });
 
         UserHasRole userHasRole = UserHasRole.builder()
-                .user(result)
+                .user(user)
                 .role(userRole)
                 .build();
         userHasRoleRepository.save(userHasRole);
+    }
 
-        return result.getId();
+    private String generateOtpCode() {
+        return String.format("%06d", OTP_RANDOM.nextInt(1_000_000));
     }
 
     @Override
@@ -207,7 +352,7 @@ public class UserServiceImpl implements UserService {
         if (req.getPassword().equals(req.getConfirmPassword())) {
             user.setPassword(passwordEncoder.encode(req.getPassword()));
         } else {
-            throw new InvalidDataException("Password and confirmation password do not match");
+            throw new InvalidDataException("Mật khẩu và mật khẩu xác nhận không khớp");
         }
         userRepository.save(user);
         log.info("Changed password for user: {}", user.getId());
@@ -223,7 +368,7 @@ public class UserServiceImpl implements UserService {
     }
 
     private UserEntity getUserEntity(Long id) {
-        return userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        return userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
     }
 
     private static UserPageResponse getUserPageResponse(int page, int size, Page<UserEntity> userEntities) {
